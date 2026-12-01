@@ -24,6 +24,10 @@ all three:
   (the classic "video buffers forever" problem).
 - **Web panel** — `http://<lan-ip>:8888` to add subscriptions or links,
   see per-node latency, switch routing modes, and repair the services.
+- **Split tunnel** — all Iranian sites go direct (no VPN) by default:
+  the CATEGORY-*-IR lists, every `.ir` domain, and all Iranian IPs
+  (`geoip:ir`). Add any other domain in the panel's *Split tunnel*
+  section and it goes direct too.
 - **BBR** enabled when the kernel supports it, for better throughput on
   high-latency paths.
 

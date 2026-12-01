@@ -561,6 +561,11 @@ details summary{cursor:pointer;font-weight:bold;font-size:15px}
 <textarea id="newLinks" placeholder="لینک‌های VLESS / VMess / Trojan — هر کدام در یک خط"></textarea>
 <button class="primary" style="width:100%" onclick="addNodes()">اضافه کردن نودها</button></div>
 
+<div class="card"><h2>🇮🇷 Split tunnel — سایت‌های بدون VPN</h2>
+<p class="muted">همه سایت‌های ایرانی به‌صورت خودکار مستقیم می‌روند (بدون VPN). اگر سایتی جا مانده، دامینش را اینجا اضافه کن:</p>
+<div class="row"><input id="newSplit" placeholder="مثلا aparat.com" dir="ltr" style="flex:1"><button class="primary" onclick="addSplit()">➕ اضافه</button></div>
+<div id="splits" style="margin-top:8px"></div></div>
+
 <div class="card"><h2>🔧 تعمیر</h2>
 <div class="row">
 <button onclick="repair()">ری‌استارت سرویس‌ها</button>
@@ -601,6 +606,7 @@ $('modeDesc').textContent=MODE_DESC[s.mode]||'';
 $('manualNode').innerHTML=s.nodes.map(n=>`<option value="${esc(n.tag)}" ${n.tag==s.manual_node?'selected':''}>${esc(n.name)}</option>`).join('');
 $('nodes').innerHTML=s.nodes.map(n=>`<div class="node"><div><div class="nm">${esc(n.name)} ${n.tag==s.active_node?'<span class="badge g">فعال</span>':''}</div><div class="sub">${esc(n.protocol)} • ${esc(n.host)}:${n.port}</div></div><div style="text-align:left;white-space:nowrap">${latBadge(n)}${srcBadge(n)}${n.source!='v2rayN'?` <button class="danger" onclick="delNode('${esc(n.tag)}')">حذف</button>`:''}</div></div>`).join('')||'<p class="muted">نودی نیست.</p>';
 $('subs').innerHTML=(s.subscriptions||[]).map(u=>`<div class="node"><div><div class="nm">${esc(u.name)}</div><div class="sub" dir="ltr">${esc(u.url)}</div><div class="sub">${u.node_count} نود • به‌روز: ${esc(u.updated||'—')}</div></div><div style="white-space:nowrap"><button class="small" onclick="refreshSub('${esc(u.id)}')">↻ تازه‌کردن</button> <button class="danger" onclick="delSub('${esc(u.id)}')">حذف</button></div></div>`).join('')||'<p class="muted">هنوز اشتراکی اضافه نشده.</p>';
+$('splits').innerHTML=(s.split_domains||[]).map(d=>`<div class="node"><div><div class="nm" dir="ltr">${esc(d)}</div><div class="sub">مستقیم — بدون VPN</div></div><div><button class="danger" onclick="delSplit('${esc(d)}')">حذف</button></div></div>`).join('')||'<p class="muted">لیست سفارشی خالی است — سایت‌های ایرانی خودکار مستقیم می‌روند.</p>';
 }
 async function setMode(m,node){let b={mode:m};if(node)b.node=node;let r=await api('/api/set-mode','POST',b);toast(r.message||r.error||'',!!r.error);load();}
 async function addNodes(){let t=$('newLinks').value;if(!t.trim()){toast('لینکی وارد نشده',true);return;}let r=await api('/api/add-node','POST',{links:t});toast(r.message||r.error||'',!!r.error);if(!r.error)$('newLinks').value='';load();}
@@ -608,6 +614,8 @@ async function addSub(){let u=$('subUrl').value.trim();if(!u){toast('آدرس ا
 async function refreshSub(id){let r=await api('/api/refresh-subscription','POST',{id:id});toast(r.message||r.error||'',!!r.error);load();}
 async function delSub(id){if(!confirm('این اشتراک و همه نودهایش حذف شوند؟'))return;let r=await api('/api/delete-subscription','POST',{id:id});toast(r.message||r.error||'',!!r.error);load();}
 async function delNode(tag){if(!confirm('این نود حذف شود؟'))return;let r=await api('/api/delete-node','POST',{tag:tag});toast(r.message||r.error||'',!!r.error);load();}
+async function addSplit(){let d=$('newSplit').value.trim();if(!d){toast('دامین را وارد کن',true);return;}let r=await api('/api/add-split','POST',{domain:d});toast(r.message||r.error||'',!!r.error);if(!r.error)$('newSplit').value='';load();}
+async function delSplit(d){let r=await api('/api/delete-split','POST',{domain:d});toast(r.message||r.error||'',!!r.error);load();}
 async function repair(){toast('در حال ری‌استارت…');let r=await api('/api/repair','POST',{});toast(r.message||r.error||'',!!r.error);load();}
 async function refreshLat(){await api('/api/refresh','POST',{});load();}
 load();setInterval(load,30000);
@@ -664,6 +672,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(refresh_subscription(body.get("id", "")))
             elif self.path == "/api/delete-subscription":
                 self._json(delete_subscription(body.get("id", "")))
+            elif self.path == "/api/add-split":
+                self._json(add_split_domain(body.get("domain", "")))
+            elif self.path == "/api/delete-split":
+                self._json(delete_split_domain(body.get("domain", "")))
             elif self.path == "/api/set-mode":
                 self._json(set_mode(body.get("mode", "auto"), body.get("node")))
             elif self.path == "/api/refresh":
@@ -701,11 +713,60 @@ def status_payload():
         "mode": mode, "manual_node": state.get("manual_node"),
         "stable_node": state.get("stable_node"), "active_node": active,
         "nodes": nodes, "subscriptions": subs,
+        "split_domains": state.get("split_domains", []),
         "egress_ip": egress_ip(),
         "services": {s: service_state(s) for s in
                      ("xray-lan", "doh-forwarder", "pihole-FTL")},
         "last_check": state.get("last_check"),
     }
+
+
+def _clean_domain(domain):
+    d = (domain or "").strip().lower()
+    for p in ("https://", "http://"):
+        if d.startswith(p):
+            d = d[len(p):]
+    d = d.split("/")[0].split("?")[0].strip(".")
+    if d.startswith("www."):
+        d = d[4:]
+    import re
+    if not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", d):
+        return None
+    return d
+
+
+def add_split_domain(domain):
+    """Add a domain to the split-tunnel list (goes direct, no VPN)."""
+    d = _clean_domain(domain)
+    if not d:
+        return {"error": "دامین معتبر نیست — مثلا aparat.com"}
+    state = load_json(PANEL_STATE, {})
+    lst = [x for x in state.get("split_domains", []) if isinstance(x, str)]
+    if d in lst:
+        return {"error": "این دامین قبلاً در لیست است"}
+    lst.append(d)
+    state["split_domains"] = lst
+    save_json(PANEL_STATE, state)
+    ok, msg = rebuild_xray()
+    if not ok:
+        state["split_domains"] = [x for x in lst if x != d]
+        save_json(PANEL_STATE, state)
+        rebuild_xray()
+        return {"error": msg}
+    return {"message": f"{d} از این به بعد مستقیم می‌رود (بدون VPN)."}
+
+
+def delete_split_domain(domain):
+    d = _clean_domain(domain)
+    state = load_json(PANEL_STATE, {})
+    lst = [x for x in state.get("split_domains", []) if isinstance(x, str)]
+    if d not in lst:
+        return {"error": "این دامین در لیست نیست"}
+    state["split_domains"] = [x for x in lst if x != d]
+    save_json(PANEL_STATE, state)
+    ok, msg = rebuild_xray()
+    return {"message": f"{d} از لیست حذف شد." if ok else
+            "حذف شد ولی ری‌استارت xray مشکل داشت: " + msg}
 
 
 def add_nodes(text):

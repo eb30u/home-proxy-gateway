@@ -21,6 +21,24 @@ NETWORK_CONF = os.path.join(CONF_DIR, "network.conf")
 OUT = os.path.join(CONF_DIR, "config.json")
 
 
+# Split tunnel: Iranian sites go direct (no VPN). There is NO plain
+# "geosite:ir" in the standard geosite.dat (verified by parsing the
+# file: only CATEGORY-*-IR lists exist), so the Iran list is the union
+# of all CATEGORY-*-IR lists plus a regexp catch-all for the .ir TLD.
+# geoip:ir (Iranian IPs) works with the standard geoip.dat.
+IR_GEOSITES = [
+    "geosite:CATEGORY-IR", "geosite:CATEGORY-ADS-IR",
+    "geosite:CATEGORY-BANK-IR", "geosite:CATEGORY-BOURSE-IR",
+    "geosite:CATEGORY-EDUCATION-IR", "geosite:CATEGORY-FORUMS-IR",
+    "geosite:CATEGORY-GOV-IR", "geosite:CATEGORY-INSURANCE-IR",
+    "geosite:CATEGORY-MEDIA-IR", "geosite:CATEGORY-NEWS-IR",
+    "geosite:CATEGORY-PAYMENT-IR", "geosite:CATEGORY-SCHOLAR-IR",
+    "geosite:CATEGORY-SHOPPING-IR", "geosite:CATEGORY-SOCIAL-MEDIA-IR",
+    "geosite:CATEGORY-TECH-IR", "geosite:CATEGORY-TRAVEL-IR",
+]
+IR_DOMAINS = IR_GEOSITES + ["regexp:\\.ir$"]
+
+
 def load_json(path, default):
     try:
         with open(path, encoding="utf-8") as f:
@@ -69,11 +87,16 @@ def main():
         fixed_node = state.get("manual_node")
     elif mode == "stable":
         fixed_node = state.get("stable_node")
+    # Split tunnel: domains the user added in the panel — these go
+    # direct (no VPN), in addition to all Iranian sites.
+    split_domains = [d for d in state.get("split_domains", [])
+                     if isinstance(d, str) and d]
     if fixed_node not in node_tags:
         if mode != "auto":
             print("fixed node", fixed_node, "not found, falling back to auto")
         mode, fixed_node = "auto", None
-    print("mode:", mode, "fixed node:", fixed_node)
+    print("mode:", mode, "fixed node:", fixed_node,
+          "split domains:", split_domains)
 
     net = network()
     router = net.get("ROUTER_IP", "192.168.1.1")
@@ -92,6 +115,13 @@ def main():
                  "skipFallback": True},
                 {"address": "https://dns.google/dns-query",
                  "domains": ["geosite:google"], "skipFallback": True},
+                # Split tunnel: Iranian sites + the user's own split
+                # list resolve via the ISP DNS directly (correct
+                # Iranian IPs, no VPN round-trip).
+                {"address": router,
+                 "domains": IR_DOMAINS +
+                            ["domain:" + d for d in split_domains],
+                 "skipFallback": True},
                 {"address": "https://dns.google/dns-query"},
             ],
             "queryStrategy": "UseIPv4",
@@ -136,6 +166,17 @@ def main():
                  "ip": ["geoip:private"]},
                 {"type": "field", "outboundTag": "direct",
                  "domain": ["geosite:private"]},
+                # Split tunnel: ALL Iranian sites (CATEGORY-*-IR lists +
+                # every .ir domain) and all Iranian IPs (geoip:ir) go
+                # direct — no VPN. The user's own split list from the
+                # panel goes direct too.
+                {"type": "field", "outboundTag": "direct",
+                 "domain": IR_DOMAINS},
+                {"type": "field", "outboundTag": "direct",
+                 "ip": ["geoip:ir"]},
+                *([{"type": "field", "outboundTag": "direct",
+                    "domain": ["domain:" + d for d in split_domains]}]
+                  if split_domains else []),
                 {"type": "field", "inboundTag": ["dns-module"],
                  "balancerTag": "proxy-balancer"},
                 # Final rule: auto -> leastPing balancer;

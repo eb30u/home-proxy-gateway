@@ -63,10 +63,13 @@ if [ ! -x "$BIN/xray" ]; then
   echo "xray $TAG installed"
 fi
 if [ ! -f "$CONF_DIR/geoip.dat" ] || [ ! -f "$CONF_DIR/geosite.dat" ]; then
-  echo "downloading geo files..."
-  DTAG=$(curl -fsSL --max-time 30 https://api.github.com/repos/Loyalsoldier/v2ray-rules-dat/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
-  curl -fsSL --max-time 120 -o "$CONF_DIR/geoip.dat" "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/$DTAG/geoip.dat"
-  curl -fsSL --max-time 120 -o "$CONF_DIR/geosite.dat" "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/$DTAG/geosite.dat"
+  echo "downloading geo files (v2fly)..."
+  # NOTE: the geo files must come from v2fly, not Loyalsoldier: the
+  # split-tunnel rules need the CATEGORY-*-IR lists, which only the
+  # v2fly geosite.dat (dlc.dat) contains — there is no plain "geosite:ir"
+  # entry in either file.
+  curl -fsSL --max-time 120 -o "$CONF_DIR/geoip.dat" "https://github.com/v2fly/geoip/releases/latest/download/geoip.dat"
+  curl -fsSL --max-time 120 -o "$CONF_DIR/geosite.dat" "https://github.com/v2fly/domain-list-community/releases/latest/download/dlc.dat"
 fi
 "$BIN/xray" version | head -1
 
