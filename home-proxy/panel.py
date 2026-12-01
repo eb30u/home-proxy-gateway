@@ -483,169 +483,1130 @@ def background_loop():
 
 # ---------- HTTP ----------
 
-HTML = """<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>پنل پروکسی خانه</title>
+HTML = r"""<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>پنل گیت‌وی خانه</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:tahoma,system-ui,sans-serif;background:#e9edf2;color:#1f2937}
-header{background:linear-gradient(135deg,#0f172a,#134e4a);color:#fff;padding:22px 18px 26px}
-header h1{margin:0;font-size:21px}
-header p{margin:6px 0 0;opacity:.85;font-size:13px}
-.pill{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:99px;font-size:13px;background:rgba(255,255,255,.16)}
-.pill.ok{background:#16a34a}.pill.bad{background:#dc2626}
-main{max-width:720px;margin:-14px auto 40px;padding:0 14px}
-.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-h2{font-size:15px;margin:0 0 10px;color:#0f172a}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px}
-.stat b{display:block;font-size:16px;margin-top:2px;word-break:break-all}
-.stat span{font-size:12px;color:#64748b}
-.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.seg button{padding:12px 6px;font-size:14px}
-button{font-family:inherit;min-height:48px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:15px;padding:10px 16px}
-button.primary{background:#0d9488;border-color:#0d9488;color:#fff;font-weight:bold}
-button.on{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:bold}
-button.danger{color:#dc2626;border-color:#fca5a5;min-height:40px;font-size:13px;padding:6px 10px}
-button.small{min-height:40px;font-size:13px;padding:6px 12px}
-input,select,textarea{width:100%;font-family:inherit;font-size:15px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin:6px 0}
-textarea{min-height:90px;direction:ltr;text-align:left}
-.node{border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.node .nm{font-weight:bold;font-size:15px}
-.node .sub{font-size:12px;color:#64748b;margin-top:3px}
-.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;background:#f1f5f9;margin-inline-start:6px}
-.badge.g{background:#dcfce7;color:#166534}.badge.a{background:#fef9c3;color:#854d0e}
-.badge.r{background:#fee2e2;color:#991b1b}.badge.b{background:#dbeafe;color:#1e40af}
-.badge.v{background:#ede9fe;color:#5b21b6}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.muted{color:#64748b;font-size:13px;line-height:1.9}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;max-width:90%;text-align:center;display:none;z-index:10}
-details summary{cursor:pointer;font-weight:bold;font-size:15px}
-.spin{opacity:.5;pointer-events:none}
-</style></head><body>
-<header>
-<h1>🏠 پنل پروکسی خانه</h1>
-<p>گیت‌وی وای‌فای خانه • Imyou • فقط از داخل شبکه خانه</p>
-<span class="pill" id="pill">…</span>
-</header>
-<main>
-<div class="card"><div class="stats">
-<div class="stat"><span>IP خروجی (VPN)</span><b id="st-ip">—</b></div>
-<div class="stat"><span>حالت روتینگ</span><b id="st-mode">—</b></div>
-<div class="stat"><span>نود فعال</span><b id="st-node">—</b></div>
-<div class="stat"><span>تعداد نودها</span><b id="st-count">—</b></div>
-</div></div>
+  :root{
+    --page-bg:#0b0f14;
+    --page-bg-elevated:#121821;
+    --page-bg-elevated-2:#19222e;
+    --page-border:rgba(255,255,255,.08);
+    --page-border-strong:rgba(255,255,255,.16);
+    --page-text:#eef1f5;
+    --page-text-secondary:#9aa6b4;
+    --page-text-muted:#60707f;
+    --page-accent:#22d3ee;
+    --page-accent-strong:#06b6d4;
+    --page-accent-bg:rgba(34,211,238,.13);
+    --page-accent-text-on:#03242b;
+    --page-success:#34d399;
+    --page-success-bg:rgba(52,211,153,.13);
+    --page-warning:#fbbf24;
+    --page-warning-bg:rgba(251,191,36,.13);
+    --page-danger:#f87171;
+    --page-danger-bg:rgba(248,113,113,.13);
+    --page-radius-sm:8px;
+    --page-radius-md:14px;
+    --page-radius-lg:20px;
+    --page-radius-pill:999px;
+    --page-font:"Vazirmatn","IRANYekanWeb",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+    --page-font-mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --page-nav-h:72px;
+    --page-safe-b:env(safe-area-inset-bottom,0px);
+  }
 
-<div class="card"><h2>⚙️ حالت روتینگ</h2>
-<div class="seg">
-<button id="m-auto" onclick="setMode('auto')">⚡ خودکار<br><small>کمترین پینگ</small></button>
-<button id="m-stable" onclick="setMode('stable')">🛡️ پایدارترین<br><small>سنجش هر ۵ دقیقه</small></button>
-<button id="m-manual" onclick="setMode('manual')">🎯 دستی<br><small>یک نود ثابت</small></button>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--page-bg);
+    color:var(--page-text);
+    font-family:var(--page-font);
+    line-height:1.55;
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,h3{margin:0;font-weight:700;}
+  p{margin:0;}
+  button{font-family:inherit;}
+  input,textarea,select{font-family:inherit;}
+  ::selection{background:var(--page-accent-bg);}
+
+  [dir="ltr"]{unicode-bidi:isolate;}
+  .num{
+    font-family:var(--page-font-mono);
+    font-variant-numeric:tabular-nums;
+    direction:ltr;
+    display:inline-block;
+  }
+
+  .icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+  .icon-sm{width:16px;height:16px;}
+
+  /* ---------- layout shell ---------- */
+  .app{
+    max-width:1080px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px 16px;
+    background:rgba(11,15,20,.9);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--page-border);
+  }
+  .topbar-id{display:flex;align-items:center;gap:10px;min-width:0;}
+  .topbar-badge{
+    width:34px;height:34px;border-radius:var(--page-radius-sm);
+    background:var(--page-accent-bg);color:var(--page-accent);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .topbar-title{font-size:15px;font-weight:700;white-space:nowrap;}
+  .topbar-sub{font-size:11.5px;color:var(--page-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .topbar-conn{
+    display:flex;align-items:center;gap:7px;
+    font-size:12px;color:var(--page-success);
+    padding:7px 11px;border-radius:var(--page-radius-pill);
+    background:var(--page-success-bg);
+    flex-shrink:0;white-space:nowrap;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;}
+  @media (prefers-reduced-motion:no-preference){
+    .dot.live{animation:pulseDot 2s ease-in-out infinite;}
+  }
+  @keyframes pulseDot{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  main{
+    flex:1;
+    width:100%;
+    padding:18px 16px calc(var(--page-nav-h) + 28px + var(--page-safe-b));
+  }
+
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  .page-title{font-size:21px;margin-bottom:14px;}
+  .page-lede{font-size:13px;color:var(--page-text-secondary);margin:-6px 0 16px;}
+
+  .card{
+    background:var(--page-bg-elevated);
+    border:1px solid var(--page-border);
+    border-radius:var(--page-radius-md);
+    padding:18px;
+    margin-bottom:14px;
+  }
+  .card h2{font-size:14.5px;margin-bottom:12px;}
+  .card + .card{margin-top:14px;}
+  .hint{font-size:12.5px;color:var(--page-text-muted);margin-bottom:12px;}
+
+  /* ---------- status hero ---------- */
+  .hero{
+    background:linear-gradient(180deg,var(--page-bg-elevated-2),var(--page-bg-elevated));
+    border:1px solid var(--page-border);
+    border-radius:var(--page-radius-lg);
+    padding:20px;
+    margin-bottom:14px;
+  }
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .hero-state{display:flex;align-items:center;gap:10px;}
+  .hero-state-dot{width:12px;height:12px;border-radius:50%;background:var(--page-success);box-shadow:0 0 0 4px var(--page-success-bg);}
+  .hero-state-text{font-size:19px;font-weight:700;}
+  .hero-state-text small{display:block;font-size:12px;font-weight:400;color:var(--page-text-muted);margin-top:2px;}
+  .hero-refresh{
+    display:flex;align-items:center;gap:6px;
+    background:transparent;border:1px solid var(--page-border-strong);
+    color:var(--page-text-secondary);border-radius:var(--page-radius-pill);
+    padding:9px 14px;font-size:12.5px;cursor:pointer;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .hero-refresh:hover{color:var(--page-text);border-color:var(--page-accent);}
+  .hero-refresh .icon{width:15px;height:15px;}
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    margin-top:18px;
+  }
+  .hero-stat{
+    background:rgba(255,255,255,.02);
+    border:1px solid var(--page-border);
+    border-radius:var(--page-radius-sm);
+    padding:12px 13px;
+  }
+  .hero-stat-label{font-size:11px;color:var(--page-text-muted);margin-bottom:6px;}
+  .hero-stat-value{font-size:16px;font-weight:600;}
+  .hero-stat-value.mono{font-family:var(--page-font-mono);}
+
+  .health-list{display:flex;flex-direction:column;gap:9px;margin-top:14px;}
+  .health-row{display:flex;align-items:center;justify-content:space-between;font-size:13px;}
+  .health-row-name{display:flex;align-items:center;gap:9px;color:var(--page-text-secondary);}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:var(--page-radius-pill);
+  }
+  .badge.ok{background:var(--page-success-bg);color:var(--page-success);}
+  .badge.warn{background:var(--page-warning-bg);color:var(--page-warning);}
+  .badge.bad{background:var(--page-danger-bg);color:var(--page-danger);}
+
+  /* ---------- segmented control ---------- */
+  .segmented{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--page-border);
+    border-radius:var(--page-radius-pill);
+    padding:4px;
+    --active-index:0;
+  }
+  .segmented-thumb{
+    position:absolute;
+    top:4px;bottom:4px;
+    right:4px;
+    width:calc((100% - 8px) / 3);
+    background:var(--page-accent);
+    border-radius:var(--page-radius-pill);
+    transform:translateX(calc(var(--active-index) * -100%));
+    transition:transform .25s cubic-bezier(.4,0,.2,1);
+    z-index:0;
+  }
+  .segmented button{
+    position:relative;z-index:1;
+    background:transparent;border:none;
+    padding:11px 6px;
+    font-size:12.5px;font-weight:600;
+    color:var(--page-text-secondary);
+    border-radius:var(--page-radius-pill);
+    cursor:pointer;min-height:44px;
+    transition:color .2s ease;
+  }
+  .segmented button[aria-checked="true"]{color:var(--page-accent-text-on);}
+
+  .manual-picker{
+    margin-top:14px;
+    display:none;
+  }
+  .manual-picker.visible{display:block;
+    @media (prefers-reduced-motion:no-preference){animation:fadeIn .25s ease-out both;}
+  }
+  label{display:block;font-size:12.5px;color:var(--page-text-secondary);margin-bottom:7px;}
+  select, input[type="text"], input[type="url"], textarea{
+    width:100%;
+    background:var(--page-bg);
+    border:1px solid var(--page-border-strong);
+    color:var(--page-text);
+    border-radius:var(--page-radius-sm);
+    padding:13px 14px;
+    font-size:14.5px;
+    min-height:48px;
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  select{appearance:none;background-image:none;}
+  textarea{min-height:104px;resize:vertical;font-family:var(--page-font-mono);font-size:13px;}
+  select:focus,input:focus,textarea:focus{border-color:var(--page-accent);}
+  input::placeholder,textarea::placeholder{color:var(--page-text-muted);}
+
+  .select-wrap{position:relative;}
+  .select-wrap .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--page-text-muted);pointer-events:none;}
+  .select-wrap select{padding-left:38px;}
+
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:48px;padding:12px 18px;
+    border-radius:var(--page-radius-sm);
+    font-size:14px;font-weight:600;
+    border:1px solid var(--page-border-strong);
+    background:var(--page-bg-elevated-2);
+    color:var(--page-text);
+    cursor:pointer;
+    width:100%;
+    transition:transform .1s ease,border-color .15s ease,background .15s ease,opacity .15s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:var(--page-accent);border-color:var(--page-accent);color:var(--page-accent-text-on);}
+  .btn-primary:hover{background:var(--page-accent-strong);}
+  .btn-ghost{background:transparent;}
+  .btn-ghost:hover{border-color:var(--page-accent);}
+  .btn-danger-outline{background:transparent;border-color:var(--page-danger);color:var(--page-danger);}
+  .btn-danger-outline:hover{background:var(--page-danger-bg);}
+  .btn[disabled]{opacity:.55;cursor:default;}
+  .btn-row{display:flex;flex-direction:column;gap:10px;}
+  .btn .icon{width:18px;height:18px;}
+  .btn-time{display:block;font-size:11px;color:var(--page-text-muted);margin-top:7px;font-weight:400;}
+
+  .btn-icon{
+    width:40px;height:40px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:var(--page-radius-sm);
+    border:1px solid var(--page-border);
+    background:transparent;color:var(--page-text-secondary);
+    cursor:pointer;
+    transition:border-color .15s ease,color .15s ease,background .15s ease;
+  }
+  .btn-icon:hover{border-color:var(--page-danger);color:var(--page-danger);background:var(--page-danger-bg);}
+  .btn-icon.refresh:hover{border-color:var(--page-accent);color:var(--page-accent);background:var(--page-accent-bg);}
+
+  /* ---------- node list ---------- */
+  .node-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .node-item{
+    display:flex;align-items:center;gap:12px;
+    background:var(--page-bg-elevated);
+    border:1px solid var(--page-border);
+    border-radius:var(--page-radius-md);
+    padding:13px;
+    transition:opacity .2s ease,transform .2s ease;
+  }
+  .node-item.is-active{border-color:var(--page-accent);background:linear-gradient(0deg,var(--page-accent-bg),transparent 70%),var(--page-bg-elevated);}
+  .node-item.removing{opacity:0;transform:translateX(12px);}
+  .node-status-dot{width:9px;height:9px;border-radius:50%;background:var(--page-text-muted);flex-shrink:0;}
+  .node-status-dot.on{background:var(--page-success);}
+  .node-main{display:flex;align-items:center;gap:11px;flex:1;min-width:0;}
+  .node-info{min-width:0;}
+  .node-name-row{display:flex;align-items:center;gap:8px;}
+  .node-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .chip-active{font-size:10px;font-weight:700;color:var(--page-accent);background:var(--page-accent-bg);padding:2px 7px;border-radius:var(--page-radius-pill);flex-shrink:0;}
+  .node-sub{font-size:12px;color:var(--page-text-muted);margin-top:2px;}
+  .node-meta{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .latency-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:64px;}
+  .latency-value{font-size:13px;font-weight:700;}
+  .latency-value.good{color:var(--page-success);}
+  .latency-value.mid{color:var(--page-warning);}
+  .latency-value.bad{color:var(--page-danger);}
+  .latency-bar{width:60px;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;}
+  .latency-bar span{display:block;height:100%;border-radius:2px;transition:width .4s ease;}
+  .latency-bar span.good{background:var(--page-success);}
+  .latency-bar span.mid{background:var(--page-warning);}
+  .latency-bar span.bad{background:var(--page-danger);}
+
+  /* ---------- subscriptions ---------- */
+  .sub-list,.domain-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .sub-item{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--page-bg);
+    border:1px solid var(--page-border);
+    border-radius:var(--page-radius-sm);
+    padding:13px;
+    transition:opacity .2s ease;
+  }
+  .sub-item.removing{opacity:0;}
+  .sub-main{min-width:0;}
+  .sub-name{font-size:13.5px;font-weight:600;}
+  .sub-url{font-size:11.5px;color:var(--page-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;display:inline-block;}
+  .sub-meta{font-size:11px;color:var(--page-text-muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;}
+  .sub-actions{display:flex;gap:7px;flex-shrink:0;}
+
+  .domain-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--page-bg);
+    border:1px solid var(--page-border);
+    border-radius:var(--page-radius-sm);
+    padding:11px 13px;
+    transition:opacity .2s ease;
+  }
+  .domain-item.removing{opacity:0;}
+  .domain-note{
+    display:flex;gap:10px;align-items:flex-start;
+    background:var(--page-success-bg);
+    border:1px solid var(--page-success-border, rgba(52,211,153,.25));
+    border-radius:var(--page-radius-sm);
+    padding:12px 13px;margin-bottom:14px;color:var(--page-text-secondary);font-size:12.5px;
+  }
+  .domain-note .icon{color:var(--page-success);margin-top:1px;}
+  .input-row{display:flex;gap:9px;align-items:flex-start;}
+  .input-row input{flex:1;}
+  .input-row .btn{width:auto;white-space:nowrap;padding:12px 16px;}
+
+  /* ---------- guide ---------- */
+  .guide-steps{list-style:none;margin:0;padding:0;counter-reset:step;}
+  .guide-step{
+    display:flex;gap:14px;padding:14px 0;
+    border-bottom:1px solid var(--page-border-light,var(--page-border));
+  }
+  .guide-step:last-child{border-bottom:none;}
+  .guide-step-num{
+    counter-increment:step;
+    width:30px;height:30px;border-radius:50%;flex-shrink:0;
+    background:var(--page-accent-bg);color:var(--page-accent);
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  }
+  .guide-step-num::before{content:counter(step);}
+  .guide-step-body h3{font-size:13.5px;margin-bottom:4px;}
+  .guide-step-body p{font-size:12.5px;color:var(--page-text-muted);}
+  .guide-placeholder{
+    border:1.5px dashed var(--page-border-strong);
+    background:transparent;
+    text-align:center;
+    padding:30px 18px;
+    color:var(--page-text-muted);
+    font-size:12.5px;
+  }
+  .guide-placeholder strong{display:block;color:var(--page-text-secondary);font-size:13.5px;margin-bottom:6px;}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;
+    bottom:calc(var(--page-nav-h) + 16px + var(--page-safe-b));
+    left:50%;
+    transform:translate(-50%,10px);
+    background:var(--page-bg-elevated-2);
+    border:1px solid var(--page-border-strong);
+    color:var(--page-text);
+    padding:12px 18px;
+    border-radius:var(--page-radius-pill);
+    font-size:13px;
+    display:flex;align-items:center;gap:9px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;
+    z-index:50;
+    max-width:90vw;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast .dot{background:var(--page-success);}
+
+  /* ---------- bottom nav ---------- */
+  .bottom-nav{
+    position:fixed;bottom:0;left:0;right:0;
+    z-index:30;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    background:rgba(11,15,20,.92);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--page-border);
+    padding:8px 6px calc(8px + var(--page-safe-b));
+    max-width:1080px;
+    margin:0 auto;
+  }
+  .nav-btn{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    background:transparent;border:none;
+    color:var(--page-text-muted);
+    padding:7px 2px;
+    border-radius:var(--page-radius-sm);
+    cursor:pointer;
+    font-size:10.5px;
+    min-height:48px;
+  }
+  .nav-btn .icon{width:21px;height:21px;}
+  .nav-btn[aria-current="true"]{color:var(--page-accent);}
+  .nav-btn:active{opacity:.7;}
+
+  @media (prefers-reduced-motion:no-preference){
+    .fade-in{animation:fadeIn .4s ease-out both;}
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  /* ---------- desktop / wide layout ---------- */
+  @media (min-width:860px){
+    .app{flex-direction:row-reverse;align-items:flex-start;}
+    .topbar{display:none;}
+    main{
+      padding:28px 32px 40px;
+      flex:1;
+      min-width:0;
+    }
+    .bottom-nav{
+      position:sticky;
+      top:0;
+      left:auto;right:auto;
+      grid-template-columns:none;
+      grid-auto-rows:min-content;
+      width:220px;
+      flex-shrink:0;
+      height:100vh;
+      border-top:none;
+      border-left:1px solid var(--page-border);
+      padding:24px 14px;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      background:var(--page-bg-elevated);
+    }
+    .nav-btn{
+      flex-direction:row;
+      justify-content:flex-start;
+      gap:12px;
+      font-size:13.5px;
+      padding:12px 14px;
+    }
+    .nav-btn[aria-current="true"]{background:var(--page-accent-bg);}
+    .hero-grid{grid-template-columns:repeat(4,1fr);}
+    .page-title{font-size:24px;}
+  }
+  .toast.err .dot{background:var(--page-danger);}
+  .topbar-conn.bad{color:var(--page-danger);background:var(--page-danger-bg);}
+  .hero-state-dot.bad{background:var(--page-danger);box-shadow:0 0 0 4px var(--page-danger-bg);}
+  .chip-muted{font-size:10px;font-weight:700;color:var(--page-text-muted);background:rgba(255,255,255,.06);padding:2px 7px;border-radius:var(--page-radius-pill);flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <defs>
+    <symbol id="ic-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2 7 4-16 2 9h6"></path></symbol>
+    <symbol id="ic-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"></rect><rect x="3" y="14" width="18" height="6" rx="1.5"></rect><circle cx="7" cy="7" r=".6" fill="currentColor" stroke="none"></circle><circle cx="7" cy="17" r=".6" fill="currentColor" stroke="none"></circle></symbol>
+    <symbol id="ic-link" viewBox="0 0 24 24"><path d="M9.5 14.5l5-5"></path><path d="M8 16a4 4 0 0 1 0-5.6l2-2a4 4 0 0 1 5.6 5.6"></path><path d="M16 8a4 4 0 0 1 0 5.6l-2 2a4 4 0 0 1-5.6-5.6"></path></symbol>
+    <symbol id="ic-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.2"></circle><circle cx="18" cy="5" r="2.2"></circle><path d="M6 16.8V13a4 4 0 0 1 4-4h2a4 4 0 0 0 4-4"></path></symbol>
+    <symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 0 1 6 3.5h6V19H6a2 2 0 0 0-2 2z"></path><path d="M20 5.5A2 2 0 0 0 18 3.5h-6V19h6a2 2 0 0 1 2 2z"></path></symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M9 7V4.5h6V7"></path><path d="M6 7l1 13h10l1-13"></path></symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-5l2 2"></path><path d="M20 13a8 8 0 0 1-14 5l-2-2"></path><path d="M18 4v5h-5"></path><path d="M6 20v-5h5"></path></symbol>
+    <symbol id="ic-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></symbol>
+    <symbol id="ic-power" viewBox="0 0 24 24"><path d="M12 3v8"></path><path d="M6.3 7a8 8 0 1 0 11.4 0"></path></symbol>
+    <symbol id="ic-wifi" viewBox="0 0 24 24"><path d="M5 9a11 11 0 0 1 14 0"></path><path d="M8 12.5a6.5 6.5 0 0 1 8 0"></path><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"></circle></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3l8 3.2v5.3c0 5-3.4 8.1-8 9.5-4.6-1.4-8-4.5-8-9.5V6.2z"></path></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="topbar-id">
+      <div class="topbar-badge"><svg class="icon"><use href="#ic-shield"></use></svg></div>
+      <div>
+        <div class="topbar-title">گیت‌وی خانه</div>
+        <div class="topbar-sub">وای‌فای خانه متصل</div>
+      </div>
+    </div>
+    <div class="topbar-conn">
+      <span class="dot live"></span>
+      فعال
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===================== تب وضعیت ===================== -->
+    <section id="tab-status" class="tab-panel active" aria-labelledby="nav-status">
+      <h1 class="page-title">وضعیت کلی</h1>
+
+      <div class="hero">
+        <div class="hero-top">
+          <div class="hero-state">
+            <span class="hero-state-dot" id="vpn-state-dot"></span>
+            <div class="hero-state-text" id="vpn-state-text">
+              VPN فعال و پایدار
+              <small>آخرین بررسی: —</small>
+            </div>
+          </div>
+          <button class="hero-refresh" id="btn-refresh-status" type="button">
+            <svg class="icon"><use href="#ic-refresh"></use></svg>
+            به‌روزرسانی وضعیت
+          </button>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-stat">
+            <div class="hero-stat-label">آیپی خروجی</div>
+            <div class="hero-stat-value mono num" id="stat-outbound-ip">—</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">نود فعال</div>
+            <div class="hero-stat-value" id="stat-active-node">—</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">تعداد نودها</div>
+            <div class="hero-stat-value"><span class="num" id="stat-node-count">۰</span></div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">حالت مسیریابی</div>
+            <div class="hero-stat-value" id="stat-routing-mode">خودکار</div>
+          </div>
+        </div>
+
+        <div class="health-list" id="service-health-list">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>حالت مسیریابی</h2>
+        <div class="segmented" id="routing-mode-group" role="radiogroup" aria-label="حالت مسیریابی">
+          <div class="segmented-thumb" aria-hidden="true"></div>
+          <button type="button" role="radio" aria-checked="true" data-mode="auto" id="mode-auto">خودکار</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="stable" id="mode-stable">پایدارترین نود</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="manual" id="mode-manual">دستی</button>
+        </div>
+        <p class="hint" style="margin-top:12px;margin-bottom:0;" id="routing-mode-desc">
+          در حالت خودکار، گیتوی همیشه نودی با کمترین پینگ لحظه‌ای را انتخاب می‌کند.
+        </p>
+
+        <div class="manual-picker" id="manual-picker">
+          <div class="field">
+            <label for="manual-node-select">انتخاب نود ثابت</label>
+            <div class="select-wrap">
+              <svg class="icon"><use href="#ic-chevron"></use></svg>
+              <select id="manual-node-select" name="manual-node-select"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>تعمیر و نگهداری</h2>
+        <div class="btn-row">
+          <div>
+            <button class="btn btn-ghost" id="btn-restart-services" type="button">
+              <svg class="icon"><use href="#ic-power"></use></svg>
+              ری‌استارت سرویس‌ها
+            </button>
+            <span class="btn-time" id="restart-services-time">آخرین ری‌استارت: —</span>
+          </div>
+          <div>
+            <button class="btn btn-ghost" id="btn-remeasure-latency" type="button">
+              <svg class="icon"><use href="#ic-pulse"></use></svg>
+              سنجش دوباره تاخیر نودها
+            </button>
+            <span class="btn-time" id="remeasure-latency-time">آخرین سنجش: —</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== تب نودها ===================== -->
+    <section id="tab-nodes" class="tab-panel" aria-labelledby="nav-nodes">
+      <h1 class="page-title">نودها</h1>
+      <p class="page-lede"><span class="num" id="nodes-summary-count">۰</span> نود یافت شد. تاخیر هر نود به‌صورت دوره‌ای سنجیده می‌شود.</p>
+
+      <ul class="node-list" id="node-list">
+      </ul>
+    </section>
+
+    <!-- ===================== تب اشتراک‌ها ===================== -->
+    <section id="tab-subs" class="tab-panel" aria-labelledby="nav-subs">
+      <h1 class="page-title">اشتراک‌ها و نودها</h1>
+
+      <div class="card">
+        <h2>افزودن اشتراک جدید</h2>
+        <form id="form-add-subscription">
+          <div class="field">
+            <label for="sub-url">آدرس اشتراک (URL)</label>
+            <input type="url" id="sub-url" name="sub-url" placeholder="https://example.com/sub/abc123" dir="ltr" required="">
+          </div>
+          <div class="field">
+            <label for="sub-name">نام اختیاری</label>
+            <input type="text" id="sub-name" name="sub-name" placeholder="مثلاً: اشتراک اصلی">
+          </div>
+          <button type="submit" class="btn btn-primary">افزودن اشتراک</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>اشتراک‌های موجود</h2>
+        <ul class="sub-list" id="subscription-list">
+      </ul>
+      </div>
+
+      <div class="card">
+        <h2>افزودن لینک نود</h2>
+        <p class="hint">لینک‌های VLESS، VMess یا Trojan را وارد کنید. برای افزودن چندتایی، هر لینک را در یک خط جدید بنویسید.</p>
+        <div class="field">
+          <label for="node-links">لینک(های) نود</label>
+          <textarea id="node-links" name="node-links" rows="4" placeholder="vless://...
+vmess://...
+trojan://..." dir="ltr"></textarea>
+        </div>
+        <button class="btn btn-primary" id="btn-add-node-links" type="button">افزودن نود(ها)</button>
+      </div>
+    </section>
+
+    <!-- ===================== تب مسیریابی / بای‌پس ===================== -->
+    <section id="tab-routing" class="tab-panel" aria-labelledby="nav-routing">
+      <h1 class="page-title">سایت‌های مستقیم</h1>
+      <p class="page-lede">دامنه‌هایی که می‌خواهید بدون عبور از VPN باز شوند.</p>
+
+      <div class="domain-note">
+        <svg class="icon icon-sm"><use href="#ic-wifi"></use></svg>
+        <span>همه‌ی سایت‌های ایرانی به‌صورت خودکار و مستقیم (بدون VPN) باز می‌شوند. این لیست فقط برای دامنه‌های غیرایرانی است که می‌خواهید مستقیم بمانند.</span>
+      </div>
+
+      <div class="card">
+        <h2>افزودن دامنه</h2>
+        <form id="form-add-direct-domain">
+          <div class="input-row">
+            <input type="text" id="direct-domain-input" name="direct-domain-input" placeholder="example.com" dir="ltr">
+            <button type="submit" class="btn btn-primary">افزودن</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>لیست دامنه‌های مستقیم</h2>
+        <ul class="domain-list" id="direct-domain-list">
+      </ul>
+      </div>
+    </section>
+
+    <!-- ===================== تب راهنما ===================== -->
+    <section id="tab-guide" class="tab-panel" aria-labelledby="nav-guide">
+      <h1 class="page-title">راهنمای اتصال</h1>
+      <p class="page-lede">آموزش قدم‌به‌قدم وصل‌کردن گوشی به گیت‌وی خانه.</p>
+
+      <div class="card" id="guide-content">
+                <ul class="guide-steps">
+          <li class="guide-step">
+            <span class="guide-step-num"></span>
+            <div class="guide-step-body">
+              <h3>ایده کلی</h3>
+              <p>گوشی به‌جای اینکه مستقیم به اینترنت برود، همه ترافیکش را از این دستگاه رد می‌کند و دستگاه هم آن را از طریق VPN می‌فرستد. هیچ اپی روی گوشی لازم نیست — فقط تنظیم وای‌فای عوض می‌شود.</p>
+            </div>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num"></span>
+            <div class="guide-step-body">
+              <h3>قدم ۱ — به وای‌فای خانه وصل شو</h3>
+              <p>وای‌فای خانه را انتخاب کن؛ ۲٫۴ یا ۵ گیگاهرتز فرقی نمی‌کند، هر دو روی یک شبکه‌اند.</p>
+            </div>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num"></span>
+            <div class="guide-step-body">
+              <h3>قدم ۲ — تنظیمات IP را استاتیک کن</h3>
+              <p>اندروید: تنظیمات ← Wi-Fi ← نگه داشتن روی شبکه ← Modify network ← Advanced options ← IP settings: Static. آیفون: تنظیمات ← Wi-Fi ← دکمه ⓘ کنار شبکه ← Configure IP: Manual.</p>
+            </div>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num"></span>
+            <div class="guide-step-body">
+              <h3>قدم ۳ — این مقادیر را وارد کن</h3>
+              <p>IP address: <b class="num" dir="ltr">__PHONE1__</b> (گوشی خودت؛ برای بقیه اعضای خانواده __PHONE2__ ، __PHONE3__ ، __PHONE4__ — هر گوشی یک عدد متفاوت)<br>Gateway: <b class="num" dir="ltr">__LAN_IP__</b><br>DNS: <b class="num" dir="ltr">__LAN_IP__</b><br>Network prefix length: ۲۴<br>Proxy: ‏None‏ (پروکسی قدیمی ۷۸۹۰ را حذف کن)</p>
+            </div>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num"></span>
+            <div class="guide-step-body">
+              <h3>قدم ۴ — ذخیره و تست</h3>
+              <p>ذخیره کن، بعد مرورگر را باز کن و یک سایت خارجی و یک سایت ایرانی را امتحان کن. یوتیوب هم باید بدون بافر طولانی باز شود.</p>
+            </div>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num"></span>
+            <div class="guide-step-body">
+              <h3>اگر اینترنت گوشی قطع شد</h3>
+              <p>۱) در همین پنل دکمه «ری‌استارت سرویس‌ها» را بزن ۲) دستگاه را ری‌استارت کن ۳) اگر هنوز درست نشد، وای‌فای گوشی را به DHCP برگردان.</p>
+            </div>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num"></span>
+            <div class="guide-step-body">
+              <h3>هر بخش پنل چه کار می‌کند؟</h3>
+              <p>وضعیت: سلامت سرویس‌ها و حالت روتینگ · نودها: لیست و تاخیر هر نود · اشتراک‌ها: اضافه کردن اشتراک و لینک نود · مسیریابی: سایت‌هایی که مستقیم می‌روند · راهنما: همین آموزش.</p>
+            </div>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num"></span>
+            <div class="guide-step-body">
+              <h3>نکته‌ها</h3>
+              <p>تا وقتی دستگاه خاموش یا در خواب است، گوشی اینترنت ندارد. تماس صوتی تلگرام (UDP) از گیت‌وی رد نمی‌شود. پنل فقط از داخل وای‌فای خانه باز می‌شود.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="پیمایش اصلی">
+    <button class="nav-btn" id="nav-status" data-tab="tab-status" aria-current="true" type="button">
+      <svg class="icon"><use href="#ic-pulse"></use></svg>
+      وضعیت
+    </button>
+    <button class="nav-btn" id="nav-nodes" data-tab="tab-nodes" aria-current="false" type="button">
+      <svg class="icon"><use href="#ic-server"></use></svg>
+      نودها
+    </button>
+    <button class="nav-btn" id="nav-subs" data-tab="tab-subs" aria-current="false" type="button">
+      <svg class="icon"><use href="#ic-link"></use></svg>
+      اشتراک‌ها
+    </button>
+    <button class="nav-btn" id="nav-routing" data-tab="tab-routing" aria-current="false" type="button">
+      <svg class="icon"><use href="#ic-route"></use></svg>
+      مسیریابی
+    </button>
+    <button class="nav-btn" id="nav-guide" data-tab="tab-guide" aria-current="false" type="button">
+      <svg class="icon"><use href="#ic-book"></use></svg>
+      راهنما
+    </button>
+  </nav>
+
 </div>
-<div id="manualPick" style="display:none;margin-top:10px">
-<select id="manualNode"></select>
-<button class="primary" style="width:100%" onclick="setMode('manual',document.getElementById('manualNode').value)">اعمال این نود</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="dot"></span>
+  <span id="toast-text"></span>
 </div>
-<p class="muted" id="modeDesc"></p></div>
 
-<div class="card"><h2>🌐 نودها</h2><div id="nodes">…</div>
-<p class="muted">تاخیر = زمان اتصال به سرور نود؛ هر ۵ دقیقه تازه می‌شود. نود «قطع» یعنی الان جواب نمی‌دهد.</p></div>
-
-<div class="card"><h2>📡 اشتراک‌ها</h2><div id="subs">…</div>
-<input id="subUrl" placeholder="آدرس اشتراک (https://…)" dir="ltr">
-<input id="subName" placeholder="نام اشتراک (اختیاری)">
-<button class="primary" style="width:100%" onclick="addSub()">➕ اضافه کردن اشتراک</button>
-<p class="muted">همه نودهای اشتراک یک‌جا اضافه می‌شوند؛ با «تازه‌کردن» نودهای جدید اشتراک هم می‌آیند.</p></div>
-
-<div class="card"><h2>➕ افزودن نود (تکی یا چندتایی)</h2>
-<textarea id="newLinks" placeholder="لینک‌های VLESS / VMess / Trojan — هر کدام در یک خط"></textarea>
-<button class="primary" style="width:100%" onclick="addNodes()">اضافه کردن نودها</button></div>
-
-<div class="card"><h2>🇮🇷 Split tunnel — سایت‌های بدون VPN</h2>
-<p class="muted">همه سایت‌های ایرانی به‌صورت خودکار مستقیم می‌روند (بدون VPN). اگر سایتی جا مانده، دامینش را اینجا اضافه کن:</p>
-<div class="row"><input id="newSplit" placeholder="مثلا aparat.com" dir="ltr" style="flex:1"><button class="primary" onclick="addSplit()">➕ اضافه</button></div>
-<div id="splits" style="margin-top:8px"></div></div>
-
-<div class="card"><h2>🔧 تعمیر</h2>
-<div class="row">
-<button onclick="repair()">ری‌استارت سرویس‌ها</button>
-<button onclick="refreshLat()">↻ سنجش دوباره تاخیر</button>
-</div>
-<p class="muted">اگر اینترنت گوشی قطع شد: اول این دکمه، بعد ری‌استارت Imyou، و در آخر وای‌فای گوشی را به DHCP برگردان.</p></div>
-
-<div class="card"><details><summary>📖 آموزش کامل — وصل کردن گوشی به گیت‌وی</summary>
-<p><b>ایده کلی:</b> گوشی به‌جای اینکه مستقیم به اینترنت برود، همه ترافیکش را از این دستگاه رد می‌کند؛ دستگاه هم آن را از طریق VPN می‌فرستد. برای همین هیچ اپی روی گوشی لازم نیست — فقط تنظیم وای‌فای عوض می‌شود.</p>
-<h3>قدم ۱ — به وای‌فای خانه وصل شو</h3>
-<p>روی همان وای‌فای خانه (۲٫۴ یا ۵ گیگاهرتز، فرقی نمی‌کند) وصل شو.</p>
-<h3>قدم ۲ — تنظیمات IP را استاتیک کن</h3>
-<p><b>اندروید:</b> تنظیمات ← Wi-Fi ← روی شبکه خانه <b>نگه دار</b> (یا چرخ‌دنده) ← <b>Modify network</b> ← <b>Advanced options</b> ← <b>IP settings: Static</b>.<br>
-<b>آیفون:</b> تنظیمات ← Wi-Fi ← دکمه ⓘ کنار شبکه ← <b>Configure IP: Manual</b>.</p>
-<h3>قدم ۳ — این مقادیر را وارد کن</h3>
-<p>• ‏<b>IP address:</b> ‏<b>__PHONE1__</b> (گوشی خودت؛ برای بقیه اعضای خانواده <b>__PHONE2__</b> ، <b>__PHONE3__</b> ، <b>__PHONE4__</b> — هر گوشی یک عدد متفاوت)<br>
-• ‏<b>Gateway:</b> ‏<b>__LAN_IP__</b><br>
-• ‏<b>DNS:</b> ‏<b>__LAN_IP__</b><br>
-• ‏<b>Network prefix / Subnet mask:</b> ‏<b>24</b> (یا 255.255.255.0)<br>
-• ‏<b>Proxy:</b> ‏<b>None</b> (پروکسی قدیمی 7890 را حتماً بردار)</p>
-<p class="muted">معنی هر کدام: Gateway یعنی «ترافیک را بده به سرور»؛ DNS یعنی «اسم سایت‌ها را از سرور بپرس»؛ IP استاتیک یعنی «گوشی همیشه همین آدرس را داشته باشد تا سرور بشناسدش».</p>
-<h3>قدم ۴ — ذخیره و تست</h3>
-<p>Save را بزن. بعد مرورگر گوشی را باز کن و یک سایت خارجی و یک سایت ایرانی را باز کن — هر دو باید باز شوند.</p>
-<h3>اگر اینترنت گوشی قطع شد</h3>
-<p>۱) همین پنل ← دکمه <b>ری‌استارت سرویس‌ها</b> ← چند ثانیه صبر کن.<br>
-۲) اگر نشد: سرور را ری‌استارت کن (همه سرویس‌ها خودکار بالا می‌آیند).<br>
-۳) اگر هنوز نشد: وای‌فای گوشی را برگردان به <b>DHCP</b> (خودکار) تا اینترنت مستقیم وصل شود، بعد دوباره استاتیک کن.</p>
-<h3>این پنل چه کارهایی می‌کند؟</h3>
-<p>• ‏<b>اشتراک:</b> آدرس اشتراک جدید را بچسبان تا همه نودهاش یک‌جا اضافه شوند.<br>
-• ‏<b>نود:</b> لینک VLESS / VMess / Trojan تکی یا چندتایی اضافه کن.<br>
-• ‏<b>حالت روتینگ:</b> خودکار (کمترین پینگ)، پایدارترین (هر ۵ دقیقه بهترین نود)، دستی (یک نود ثابت).<br>
-• ‏<b>Split tunnel:</b> همه سایت‌های ایرانی خودکار مستقیم می‌روند؛ اگر سایتی جا ماند دامینش را اضافه کن.<br>
-• ‏<b>تعمیر:</b> ری‌استارت همه سرویس‌ها.</p>
-<h3>نکته‌ها</h3>
-<p class="muted">• تا وقتی سرور خاموش یا در خواب است، گوشی اینترنت ندارد — وای‌فای را به DHCP برگردان.<br>
-• تماس صوتی تلگرام (UDP) از گیت‌وی رد نمی‌شود؛ پیام و چت و دانلود کامل کار می‌کنند.<br>
-• این پنل فقط از داخل وای‌فای خانه باز می‌شود؛ از اینترنت به آن نمی‌رسند.</p>
-</details></div>
-</main>
-<div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MODE_FA={auto:'خودکار — کمترین پینگ',stable:'پایدارترین نود',manual:'دستی'};
-const MODE_DESC={auto:'xray خودش با کمترین پینگ انتخاب می‌کند (پیش‌فرض).',
-stable:'پنل هر ۵ دقیقه تاخیر نودها را می‌سنجد و به بهترین نود می‌رود.',
-manual:'همیشه همان نودی که انتخاب می‌کنی.'};
-let toastTimer=null;
-function toast(msg,err){let t=$('toast');t.textContent=msg;t.style.background=err?'#dc2626':'#0f172a';t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',4000);}
-async function api(p,m,b){let r=await fetch(p,{method:m||'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});return r.json();}
-function latBadge(n){if(n.latency==null)return '<span class="badge r">❌ قطع</span>';let c=n.latency<220?'g':n.latency<400?'a':'r';return `<span class="badge ${c}">${n.latency} ms</span>`;}
-function srcBadge(n){return n.source=='sub'?'<span class="badge v">اشتراک</span>':n.source=='panel'?'<span class="badge b">دستی</span>':'<span class="badge">v2rayN</span>';}
-async function load(){let s;try{s=await api('/api/status');}catch(e){$('pill').textContent='⛔ پنل جواب نمی‌دهد';$('pill').className='pill bad';return;}
-let st=s.services,allOk=Object.values(st).every(v=>v=='active');
-$('pill').textContent=allOk?'✅ همه سرویس‌ها فعال‌اند':'⚠️ یک سرویس مشکل دارد';
-$('pill').className='pill '+(allOk?'ok':'bad');
-$('st-ip').textContent=s.egress_ip||'نامشخص';
-$('st-mode').textContent=MODE_FA[s.mode]||s.mode;
-$('st-node').textContent=s.active_node||(s.mode=='auto'?'خودکار':'—');
-$('st-count').textContent=s.nodes.length+' نود';
-['auto','stable','manual'].forEach(m=>$('m-'+m).className=s.mode==m?'on':'');
-$('manualPick').style.display=s.mode=='manual'?'block':'none';
-$('modeDesc').textContent=MODE_DESC[s.mode]||'';
-$('manualNode').innerHTML=s.nodes.map(n=>`<option value="${esc(n.tag)}" ${n.tag==s.manual_node?'selected':''}>${esc(n.name)}</option>`).join('');
-$('nodes').innerHTML=s.nodes.map(n=>`<div class="node"><div><div class="nm">${esc(n.name)} ${n.tag==s.active_node?'<span class="badge g">فعال</span>':''}</div><div class="sub">${esc(n.protocol)} • ${esc(n.host)}:${n.port}</div></div><div style="text-align:left;white-space:nowrap">${latBadge(n)}${srcBadge(n)}${n.source!='v2rayN'?` <button class="danger" onclick="delNode('${esc(n.tag)}')">حذف</button>`:''}</div></div>`).join('')||'<p class="muted">نودی نیست.</p>';
-$('subs').innerHTML=(s.subscriptions||[]).map(u=>`<div class="node"><div><div class="nm">${esc(u.name)}</div><div class="sub" dir="ltr">${esc(u.url)}</div><div class="sub">${u.node_count} نود • به‌روز: ${esc(u.updated||'—')}</div></div><div style="white-space:nowrap"><button class="small" onclick="refreshSub('${esc(u.id)}')">↻ تازه‌کردن</button> <button class="danger" onclick="delSub('${esc(u.id)}')">حذف</button></div></div>`).join('')||'<p class="muted">هنوز اشتراکی اضافه نشده.</p>';
-$('splits').innerHTML=(s.split_domains||[]).map(d=>`<div class="node"><div><div class="nm" dir="ltr">${esc(d)}</div><div class="sub">مستقیم — بدون VPN</div></div><div><button class="danger" onclick="delSplit('${esc(d)}')">حذف</button></div></div>`).join('')||'<p class="muted">لیست سفارشی خالی است — سایت‌های ایرانی خودکار مستقیم می‌روند.</p>';
-}
-async function setMode(m,node){let b={mode:m};if(node)b.node=node;let r=await api('/api/set-mode','POST',b);toast(r.message||r.error||'',!!r.error);load();}
-async function addNodes(){let t=$('newLinks').value;if(!t.trim()){toast('لینکی وارد نشده',true);return;}let r=await api('/api/add-node','POST',{links:t});toast(r.message||r.error||'',!!r.error);if(!r.error)$('newLinks').value='';load();}
-async function addSub(){let u=$('subUrl').value.trim();if(!u){toast('آدرس اشتراک را وارد کن',true);return;}let r=await api('/api/add-subscription','POST',{url:u,name:$('subName').value});toast(r.message||r.error||'',!!r.error);if(!r.error){$('subUrl').value='';$('subName').value='';}load();}
-async function refreshSub(id){let r=await api('/api/refresh-subscription','POST',{id:id});toast(r.message||r.error||'',!!r.error);load();}
-async function delSub(id){if(!confirm('این اشتراک و همه نودهایش حذف شوند؟'))return;let r=await api('/api/delete-subscription','POST',{id:id});toast(r.message||r.error||'',!!r.error);load();}
-async function delNode(tag){if(!confirm('این نود حذف شود؟'))return;let r=await api('/api/delete-node','POST',{tag:tag});toast(r.message||r.error||'',!!r.error);load();}
-async function addSplit(){let d=$('newSplit').value.trim();if(!d){toast('دامین را وارد کن',true);return;}let r=await api('/api/add-split','POST',{domain:d});toast(r.message||r.error||'',!!r.error);if(!r.error)$('newSplit').value='';load();}
-async function delSplit(d){let r=await api('/api/delete-split','POST',{domain:d});toast(r.message||r.error||'',!!r.error);load();}
-async function repair(){toast('در حال ری‌استارت…');let r=await api('/api/repair','POST',{});toast(r.message||r.error||'',!!r.error);load();}
-async function refreshLat(){await api('/api/refresh','POST',{});load();}
-load();setInterval(load,30000);
-</script></body></html>
+  // ---------- helpers ----------
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function toFa(n){
+    var fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    return String(n).replace(/[0-9]/g, function(d){ return fa[d]; });
+  }
+  async function api(path, method, body){
+    var r = await fetch(path, {
+      method: method || 'GET',
+      headers: {'Content-Type': 'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    return r.json();
+  }
+
+  // ---------- toast ----------
+  var toastEl = document.getElementById('toast');
+  var toastTextEl = document.getElementById('toast-text');
+  var toastTimer = null;
+  function showToast(msg, isError){
+    toastTextEl.textContent = msg;
+    toastEl.classList.toggle('err', !!isError);
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+
+  // ---------- tab navigation ----------
+  var navButtons = document.querySelectorAll('.nav-btn');
+  var panels = document.querySelectorAll('.tab-panel');
+  navButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      navButtons.forEach(function(b){ b.setAttribute('aria-current','false'); });
+      panels.forEach(function(p){ p.classList.remove('active'); });
+      btn.setAttribute('aria-current','true');
+      document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  // ---------- routing mode ----------
+  var modeGroup = document.getElementById('routing-mode-group');
+  var modeButtons = modeGroup.querySelectorAll('[role="radio"]');
+  var manualPicker = document.getElementById('manual-picker');
+  var MODE_FA = {auto:'خودکار', stable:'پایدارترین نود', manual:'دستی'};
+  var MODE_DESC = {
+    auto:'در حالت خودکار، گیتوی همیشه نودی با کمترین پینگ لحظه‌ای را انتخاب می‌کند.',
+    stable:'در این حالت، گیتوی نودی را انتخاب می‌کند که در طول زمان کمترین نوسان و قطعی را داشته باشد.',
+    manual:'در حالت دستی، همیشه از نود انتخابی شما استفاده می‌شود، حتی اگر تاخیر بیشتری داشته باشد.'
+  };
+  var MODE_ORDER = ['auto','stable','manual'];
+  function setModeUI(mode){
+    var idx = MODE_ORDER.indexOf(mode);
+    if(idx < 0) idx = 0;
+    modeButtons.forEach(function(b, i){ b.setAttribute('aria-checked', i === idx ? 'true' : 'false'); });
+    modeGroup.style.setProperty('--active-index', idx);
+    document.getElementById('stat-routing-mode').textContent = MODE_FA[MODE_ORDER[idx]];
+    document.getElementById('routing-mode-desc').textContent = MODE_DESC[MODE_ORDER[idx]];
+    manualPicker.classList.toggle('visible', MODE_ORDER[idx] === 'manual');
+  }
+  async function applyMode(mode, node){
+    var body = {mode: mode};
+    if(node) body.node = node;
+    var r = await api('/api/set-mode', 'POST', body);
+    if(r.error){ showToast(r.error, true); return; }
+    showToast(r.message || 'حالت اعمال شد');
+    load();
+  }
+  modeButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var mode = btn.getAttribute('data-mode');
+      setModeUI(mode);
+      if(mode === 'manual'){
+        var sel = document.getElementById('manual-node-select');
+        applyMode('manual', sel.value || null);
+      } else {
+        applyMode(mode);
+      }
+    });
+  });
+  document.getElementById('manual-node-select').addEventListener('change', function(e){
+    applyMode('manual', e.target.value);
+  });
+
+  // ---------- latency ----------
+  function latLevel(ms){
+    if(ms == null) return 'bad';
+    if(ms < 220) return 'good';
+    if(ms < 400) return 'mid';
+    return 'bad';
+  }
+  function latHTML(ms){
+    if(ms == null){
+      return '<span class="latency-value bad">قطع</span>' +
+        '<div class="latency-bar"><span class="bad" style="width:0%"></span></div>';
+    }
+    var lv = latLevel(ms);
+    var w = Math.min(100, Math.round(ms / 2.4));
+    return '<span class="latency-value ' + lv + '"><span class="num">' + ms + '</span> ms</span>' +
+      '<div class="latency-bar"><span class="' + lv + '" style="width:' + w + '%"></span></div>';
+  }
+
+  // ---------- renderers ----------
+  function nodeName(n){ return n.name || n.tag; }
+
+  function renderNodes(s){
+    var list = document.getElementById('node-list');
+    list.innerHTML = '';
+    s.nodes.forEach(function(n){
+      var li = document.createElement('li');
+      li.className = 'node-item' + (s.active_node === n.tag ? ' is-active' : '');
+      li.setAttribute('data-node-id', n.tag);
+      var srcChip = n.source === 'sub' ? '<span class="chip-muted">اشتراک</span>'
+        : (n.source === 'panel' ? '<span class="chip-muted">دستی</span>' : '');
+      var activeChip = s.active_node === n.tag ? '<span class="chip-active">فعال</span>' : '';
+      var dot = n.latency != null ? ' on' : '';
+      var delBtn = n.source !== 'v2rayN'
+        ? '<button class="btn-icon" data-action="delete-node" aria-label="حذف نود ' + esc(nodeName(n)) + '" type="button">' +
+          '<svg class="icon icon-sm"><use href="#ic-trash"></use></svg></button>' : '';
+      li.innerHTML =
+        '<div class="node-main"><span class="node-status-dot' + dot + '"></span>' +
+        '<div class="node-info"><div class="node-name-row"><span class="node-name">' + esc(nodeName(n)) + '</span>' + activeChip + srcChip + '</div>' +
+        '<div class="node-sub">' + esc((n.protocol || '').toUpperCase()) + ' • ' + esc(n.host) + ':' + esc(n.port) + '</div></div></div>' +
+        '<div class="node-meta"><div class="latency-wrap">' + latHTML(n.latency) + '</div>' + delBtn + '</div>';
+      list.appendChild(li);
+    });
+    document.getElementById('stat-node-count').textContent = toFa(s.nodes.length);
+    document.getElementById('nodes-summary-count').textContent = toFa(s.nodes.length);
+  }
+
+  function renderSubs(s){
+    var list = document.getElementById('subscription-list');
+    list.innerHTML = '';
+    s.subscriptions.forEach(function(sub){
+      var li = document.createElement('li');
+      li.className = 'sub-item';
+      li.setAttribute('data-sub-id', sub.id);
+      li.innerHTML =
+        '<div class="sub-main"><div class="sub-name">' + esc(sub.name) + '</div>' +
+        '<span class="sub-url num" dir="ltr">' + esc(sub.url) + '</span>' +
+        '<div class="sub-meta"><span>' + toFa(sub.node_count) + ' نود</span><span>·</span><span>به‌روزرسانی: ' + esc(sub.updated || '—') + '</span></div></div>' +
+        '<div class="sub-actions">' +
+        '<button class="btn-icon refresh" data-action="refresh-sub" aria-label="تازه‌سازی ' + esc(sub.name) + '" type="button"><svg class="icon icon-sm"><use href="#ic-refresh"></use></svg></button>' +
+        '<button class="btn-icon" data-action="delete-sub" aria-label="حذف ' + esc(sub.name) + '" type="button"><svg class="icon icon-sm"><use href="#ic-trash"></use></svg></button>' +
+        '</div>';
+      list.appendChild(li);
+    });
+  }
+
+  function renderSplits(s){
+    var list = document.getElementById('direct-domain-list');
+    list.innerHTML = '';
+    s.split_domains.forEach(function(d){
+      var li = document.createElement('li');
+      li.className = 'domain-item';
+      li.setAttribute('data-domain', d);
+      li.innerHTML = '<span class="num" dir="ltr">' + esc(d) + '</span>' +
+        '<button class="btn-icon" data-action="delete-domain" aria-label="حذف ' + esc(d) + '" type="button">' +
+        '<svg class="icon icon-sm"><use href="#ic-trash"></use></svg></button>';
+      list.appendChild(li);
+    });
+  }
+
+  var SVC_FA = {
+    'xray-lan': 'سرویس هسته پروکسی (xray-lan)',
+    'doh-forwarder': 'فورواردر DNS (DoH)',
+    'pihole-FTL': 'Pi-hole'
+  };
+  function renderHealth(s){
+    var list = document.getElementById('service-health-list');
+    list.innerHTML = '';
+    var allOk = true;
+    Object.keys(SVC_FA).forEach(function(k){
+      var ok = (s.services || {})[k] === 'active';
+      if(!ok) allOk = false;
+      var row = document.createElement('div');
+      row.className = 'health-row';
+      row.innerHTML = '<span class="health-row-name">' + esc(SVC_FA[k]) + '</span>' +
+        '<span class="badge ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'سالم' : 'مشکل') + '</span>';
+      list.appendChild(row);
+    });
+    return allOk;
+  }
+
+  // ---------- load ----------
+  var current = null;
+  async function load(){
+    try{
+      var s = await api('/api/status');
+      if(s.error){ showToast(s.error, true); return; }
+      current = s;
+      var allOk = renderHealth(s);
+      document.getElementById('vpn-state-dot').classList.toggle('bad', !allOk);
+      var stateText = document.getElementById('vpn-state-text');
+      stateText.childNodes[0].textContent = allOk ? 'VPN فعال و پایدار' : 'مشکلی در سرویس‌ها هست';
+      stateText.querySelector('small').textContent = 'آخرین بررسی: ' + (s.last_check || '—');
+      var conn = document.querySelector('.topbar-conn');
+      conn.classList.toggle('bad', !allOk);
+      conn.lastChild.textContent = allOk ? ' فعال' : ' مشکل';
+      document.getElementById('stat-outbound-ip').textContent = s.egress_ip || '—';
+      var activeNode = null;
+      s.nodes.forEach(function(n){ if(n.tag === s.active_node) activeNode = n; });
+      document.getElementById('stat-active-node').textContent = activeNode ? nodeName(activeNode) : (s.active_node || '—');
+      setModeUI(s.mode || 'auto');
+      var sel = document.getElementById('manual-node-select');
+      sel.innerHTML = '';
+      s.nodes.forEach(function(n){
+        var o = document.createElement('option');
+        o.value = n.tag;
+        o.textContent = nodeName(n) + (n.latency != null ? ' (' + n.latency + 'ms)' : '');
+        sel.appendChild(o);
+      });
+      if(s.manual_node) sel.value = s.manual_node;
+      renderNodes(s);
+      renderSubs(s);
+      renderSplits(s);
+    }catch(e){
+      showToast('خطا در ارتباط با پنل', true);
+    }
+  }
+
+  // ---------- node delete ----------
+  document.getElementById('node-list').addEventListener('click', async function(e){
+    var btn = e.target.closest('[data-action="delete-node"]');
+    if(!btn) return;
+    var li = btn.closest('.node-item');
+    var name = li.querySelector('.node-name').textContent;
+    var tag = li.getAttribute('data-node-id');
+    if(!confirm('نود «' + name + '» حذف شود؟')) return;
+    var r = await api('/api/delete-node', 'POST', {tag: tag});
+    if(r.error){ showToast(r.error, true); return; }
+    showToast(r.message || 'نود حذف شد');
+    load();
+  });
+
+  // ---------- latency remeasure ----------
+  document.getElementById('btn-remeasure-latency').addEventListener('click', async function(){
+    var btn = this;
+    btn.disabled = true;
+    var original = btn.innerHTML;
+    btn.innerHTML = '<svg class="icon"><use href="#ic-refresh"></use></svg> در حال سنجش...';
+    try{
+      var r = await api('/api/refresh', 'POST', {});
+      if(r.error){ showToast(r.error, true); }
+      else { showToast(r.message || 'تاخیرها تازه شد'); load(); }
+    }catch(e){ showToast('خطا در ارتباط با پنل', true); }
+    btn.disabled = false;
+    btn.innerHTML = original;
+    document.getElementById('remeasure-latency-time').textContent = 'آخرین سنجش: همین الان';
+  });
+
+  // ---------- restart services ----------
+  document.getElementById('btn-restart-services').addEventListener('click', async function(){
+    var btn = this;
+    btn.disabled = true;
+    var original = btn.innerHTML;
+    btn.innerHTML = '<svg class="icon"><use href="#ic-power"></use></svg> در حال ری‌استارت...';
+    try{
+      var r = await api('/api/repair', 'POST', {});
+      if(r.error){ showToast(r.error, true); }
+      else { showToast(r.message || 'سرویس‌ها ری‌استارت شدند'); load(); }
+    }catch(e){ showToast('خطا در ارتباط با پنل', true); }
+    btn.disabled = false;
+    btn.innerHTML = original;
+    document.getElementById('restart-services-time').textContent = 'آخرین ری‌استارت: همین الان';
+  });
+
+  // ---------- status refresh ----------
+  document.getElementById('btn-refresh-status').addEventListener('click', function(){
+    load();
+    showToast('وضعیت به‌روزرسانی شد');
+  });
+
+  // ---------- add subscription ----------
+  document.getElementById('form-add-subscription').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var url = document.getElementById('sub-url').value.trim();
+    var name = document.getElementById('sub-name').value.trim();
+    if(!url) return;
+    var r = await api('/api/add-subscription', 'POST', {url: url, name: name});
+    if(r.error){ showToast(r.error, true); return; }
+    this.reset();
+    showToast(r.message || 'اشتراک افزوده شد');
+    load();
+  });
+
+  // ---------- subscription list actions ----------
+  document.getElementById('subscription-list').addEventListener('click', async function(e){
+    var refreshBtn = e.target.closest('[data-action="refresh-sub"]');
+    var deleteBtn = e.target.closest('[data-action="delete-sub"]');
+    if(refreshBtn){
+      var li = refreshBtn.closest('.sub-item');
+      var r = await api('/api/refresh-subscription', 'POST', {id: li.getAttribute('data-sub-id')});
+      if(r.error){ showToast(r.error, true); return; }
+      showToast(r.message || 'اشتراک تازه‌سازی شد');
+      load();
+    }
+    if(deleteBtn){
+      var li2 = deleteBtn.closest('.sub-item');
+      var name = li2.querySelector('.sub-name').textContent;
+      if(!confirm('اشتراک «' + name + '» و همه نودهایش حذف شود؟')) return;
+      var r2 = await api('/api/delete-subscription', 'POST', {id: li2.getAttribute('data-sub-id')});
+      if(r2.error){ showToast(r2.error, true); return; }
+      showToast(r2.message || 'اشتراک حذف شد');
+      load();
+    }
+  });
+
+  // ---------- add node links ----------
+  document.getElementById('btn-add-node-links').addEventListener('click', async function(){
+    var raw = document.getElementById('node-links').value.trim();
+    if(!raw){ showToast('لینکی وارد نشده است', true); return; }
+    var r = await api('/api/add-node', 'POST', {links: raw});
+    if(r.error){ showToast(r.error, true); return; }
+    document.getElementById('node-links').value = '';
+    showToast(r.message || 'نودها اضافه شدند');
+    load();
+  });
+
+  // ---------- add / delete direct domain ----------
+  document.getElementById('form-add-direct-domain').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var input = document.getElementById('direct-domain-input');
+    var domain = input.value.trim().toLowerCase();
+    if(!domain) return;
+    var r = await api('/api/add-split', 'POST', {domain: domain});
+    if(r.error){ showToast(r.error, true); return; }
+    input.value = '';
+    showToast(r.message || 'دامنه افزوده شد');
+    load();
+  });
+
+  document.getElementById('direct-domain-list').addEventListener('click', async function(e){
+    var btn = e.target.closest('[data-action="delete-domain"]');
+    if(!btn) return;
+    var li = btn.closest('.domain-item');
+    var domain = li.getAttribute('data-domain');
+    var r = await api('/api/delete-split', 'POST', {domain: domain});
+    if(r.error){ showToast(r.error, true); return; }
+    showToast(r.message || 'دامنه حذف شد');
+    load();
+  });
+
+  load();
+  setInterval(load, 30000);
+</script>
+
+
+</body></html>
 """
 
 
