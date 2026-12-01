@@ -1,0 +1,15 @@
+[Unit]
+Description=Xray LAN Proxy Server (HTTP 7890 + SOCKS5 7891 + transparent 12345)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=XRAY_LOCATION_ASSET=/etc/home-proxy
+ExecStart=/usr/local/bin/xray run -config /etc/home-proxy/config.json
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

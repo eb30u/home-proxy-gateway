@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Build /etc/home-proxy/config.json for the home proxy gateway.
+
+Merges the base nodes installed by install.sh (/etc/home-proxy/
+base-nodes.json) with nodes added through the panel
+(panel-nodes.json) and honours the panel's routing mode
+(panel-state.json): auto = leastPing balancer, manual/stable = one
+fixed node. Node tags must start with "proxy" so the balancer's
+selector and the observatory pick them up.
+
+Prints only node names/tags — never keys or UUIDs.
+Usage: python3 build-xray.py   (writes config.json atomically)
+"""
+import json, copy, os
+
+CONF_DIR = "/etc/home-proxy"
+BASE_NODES = os.path.join(CONF_DIR, "base-nodes.json")
+PANEL_NODES = os.path.join(CONF_DIR, "panel-nodes.json")
+PANEL_STATE = os.path.join(CONF_DIR, "panel-state.json")
+NETWORK_CONF = os.path.join(CONF_DIR, "network.conf")
+OUT = os.path.join(CONF_DIR, "config.json")
+
+
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def network():
+    conf = {}
+    try:
+        for line in open(NETWORK_CONF, encoding="utf-8"):
+            if "=" in line:
+                k, v = line.strip().split("=", 1)
+                conf[k.strip()] = v.strip()
+    except Exception:
+        pass
+    return conf
+
+
+def main():
+    outbounds = []
+    base = load_json(BASE_NODES, [])
+    print("base nodes:", [o.get("tag") for o in base])
+    outbounds += copy.deepcopy(base)
+    entries = load_json(PANEL_NODES, [])
+    panel = [e["outbound"] for e in entries if "outbound" in e]
+    print("panel nodes:", [o.get("tag") for o in panel])
+    outbounds += copy.deepcopy(panel)
+    outbounds += [
+        {"protocol": "freedom", "tag": "direct"},
+        {"protocol": "blackhole", "tag": "block"},
+    ]
+    node_tags = [o.get("tag") for o in outbounds
+                 if o.get("protocol") in ("vless", "vmess", "trojan",
+                                          "shadowsocks")]
+    if not node_tags:
+        raise SystemExit("no proxy nodes found — add a subscription or "
+                         "links in the panel first")
+
+    mode = "auto"
+    fixed_node = None
+    state = load_json(PANEL_STATE, {})
+    mode = state.get("mode", "auto")
+    if mode == "manual":
+        fixed_node = state.get("manual_node")
+    elif mode == "stable":
+        fixed_node = state.get("stable_node")
+    if fixed_node not in node_tags:
+        if mode != "auto":
+            print("fixed node", fixed_node, "not found, falling back to auto")
+        mode, fixed_node = "auto", None
+    print("mode:", mode, "fixed node:", fixed_node)
+
+    net = network()
+    router = net.get("ROUTER_IP", "192.168.1.1")
+
+    cfg = {
+        "log": {"loglevel": "warning"},
+        "dns": {
+            # Hosts so the DoH hostnames resolve without the (possibly
+            # hijacked) plain DNS of the local network.
+            "hosts": {
+                "dns.google": ["8.8.8.8", "8.8.4.4"],
+                "cloudflare-dns.com": ["1.1.1.1", "1.0.0.1"],
+            },
+            "servers": [
+                {"address": router, "domains": ["geosite:private"],
+                 "skipFallback": True},
+                {"address": "https://dns.google/dns-query",
+                 "domains": ["geosite:google"], "skipFallback": True},
+                {"address": "https://dns.google/dns-query"},
+            ],
+            "queryStrategy": "UseIPv4",
+        },
+        "inbounds": [
+            {
+                "tag": "http-lan", "port": 7890, "listen": "0.0.0.0",
+                "protocol": "http",
+                "sniffing": {"enabled": True,
+                             "destOverride": ["http", "tls"]},
+                "settings": {"allowTransparent": False},
+            },
+            {
+                "tag": "socks-lan", "port": 7891, "listen": "0.0.0.0",
+                "protocol": "socks",
+                "sniffing": {"enabled": True,
+                             "destOverride": ["http", "tls"]},
+                "settings": {"auth": "noauth", "udp": True,
+                             "allowTransparent": False},
+            },
+            # Transparent gateway for phones: iptables REDIRECT (TCP
+            # only) sends the phone's traffic here; followRedirect
+            # recovers the original destination, so apps need no proxy
+            # setting at all. UDP redirect is intentionally NOT used:
+            # dokodemo-door cannot recover the original destination
+            # for UDP (it loops to itself).
+            {
+                "tag": "transparent", "port": 12345, "listen": "0.0.0.0",
+                "protocol": "dokodemo-door",
+                "sniffing": {"enabled": True,
+                             "destOverride": ["http", "tls"]},
+                "settings": {"network": "tcp", "followRedirect": True},
+            },
+        ],
+        "outbounds": outbounds,
+        "routing": {
+            "domainStrategy": "AsIs",
+            "rules": [
+                {"type": "field", "port": "443", "network": "udp",
+                 "outboundTag": "block"},
+                {"type": "field", "outboundTag": "direct",
+                 "ip": ["geoip:private"]},
+                {"type": "field", "outboundTag": "direct",
+                 "domain": ["geosite:private"]},
+                {"type": "field", "inboundTag": ["dns-module"],
+                 "balancerTag": "proxy-balancer"},
+                # Final rule: auto -> leastPing balancer;
+                # manual/stable -> one fixed node.
+                ({"type": "field", "network": "tcp,udp",
+                  "outboundTag": fixed_node} if fixed_node else
+                 {"type": "field", "network": "tcp,udp",
+                  "balancerTag": "proxy-balancer"}),
+            ],
+            "balancers": [
+                {"selector": ["proxy"],
+                 "strategy": {"type": "leastPing"},
+                 "tag": "proxy-balancer"},
+            ],
+        },
+        "observatory": {
+            "subjectSelector": ["proxy"],
+            "probeUrl": "https://www.google.com/generate_204",
+            "probeInterval": "3m",
+            "enableConcurrency": True,
+        },
+    }
+    tmp = OUT + ".new"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, OUT)
+    os.chmod(OUT, 0o600)
+    print("config written:", OUT)
+
+
+if __name__ == "__main__":
+    main()

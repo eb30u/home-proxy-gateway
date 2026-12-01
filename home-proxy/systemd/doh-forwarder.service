@@ -1,0 +1,15 @@
+[Unit]
+Description=DNS-over-HTTPS forwarder for Pi-hole (127.0.0.1:15353)
+After=network-online.target xray-lan.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nobody
+Group=nogroup
+ExecStart=/usr/bin/python3 /usr/local/bin/doh-forwarder.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

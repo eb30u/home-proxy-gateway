@@ -1,0 +1,12 @@
+# Local state / secrets — never commit these
+*.env
+*secret*
+*.pem
+*.key
+links.txt
+*-nodes.json
+config.json
+panel-*.json
+network.conf
+*.log
+__pycache__/

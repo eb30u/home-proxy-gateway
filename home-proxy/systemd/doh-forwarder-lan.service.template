@@ -1,0 +1,14 @@
+[Unit]
+Description=DNS-over-HTTPS forwarder on the LAN (port 53, no Pi-hole)
+After=network-online.target xray-lan.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=DOH_BIND=__LAN_IP__:53
+ExecStart=/usr/bin/python3 /usr/local/bin/doh-forwarder.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>پنل پروکسی خانه</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:tahoma,system-ui,sans-serif;background:#e9edf2;color:#1f2937}
+header{background:linear-gradient(135deg,#0f172a,#134e4a);color:#fff;padding:22px 18px 26px}
+header h1{margin:0;font-size:21px}
+header p{margin:6px 0 0;opacity:.85;font-size:13px}
+.pill{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:99px;font-size:13px;background:rgba(255,255,255,.16)}
+.pill.ok{background:#16a34a}.pill.bad{background:#dc2626}
+main{max-width:720px;margin:-14px auto 40px;padding:0 14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{font-size:15px;margin:0 0 10px;color:#0f172a}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px}
+.stat b{display:block;font-size:16px;margin-top:2px;word-break:break-all}
+.stat span{font-size:12px;color:#64748b}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.seg button{padding:12px 6px;font-size:14px}
+button{font-family:inherit;min-height:48px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:15px;padding:10px 16px}
+button.primary{background:#0d9488;border-color:#0d9488;color:#fff;font-weight:bold}
+button.on{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:bold}
+button.danger{color:#dc2626;border-color:#fca5a5;min-height:40px;font-size:13px;padding:6px 10px}
+button.small{min-height:40px;font-size:13px;padding:6px 12px}
+input,select,textarea{width:100%;font-family:inherit;font-size:15px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin:6px 0}
+textarea{min-height:90px;direction:ltr;text-align:left}
+.node{border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.node .nm{font-weight:bold;font-size:15px}
+.node .sub{font-size:12px;color:#64748b;margin-top:3px}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;background:#f1f5f9;margin-inline-start:6px}
+.badge.g{background:#dcfce7;color:#166534}.badge.a{background:#fef9c3;color:#854d0e}
+.badge.r{background:#fee2e2;color:#991b1b}.badge.b{background:#dbeafe;color:#1e40af}
+.badge.v{background:#ede9fe;color:#5b21b6}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:#64748b;font-size:13px;line-height:1.9}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;max-width:90%;text-align:center;display:none;z-index:10}
+details summary{cursor:pointer;font-weight:bold;font-size:15px}
+.spin{opacity:.5;pointer-events:none}
+</style></head><body>
+<header>
+<h1>🏠 پنل پروکسی خانه</h1>
+<p>گیت‌وی وای‌فای خانه • Imyou • فقط از داخل شبکه خانه</p>
+<span class="pill" id="pill">…</span>
+</header>
+<main>
+<div class="card"><div class="stats">
+<div class="stat"><span>IP خروجی (VPN)</span><b id="st-ip">—</b></div>
+<div class="stat"><span>حالت روتینگ</span><b id="st-mode">—</b></div>
+<div class="stat"><span>نود فعال</span><b id="st-node">—</b></div>
+<div class="stat"><span>تعداد نودها</span><b id="st-count">—</b></div>
+</div></div>
+
+<div class="card"><h2>⚙️ حالت روتینگ</h2>
+<div class="seg">
+<button id="m-auto" onclick="setMode('auto')">⚡ خودکار<br><small>کمترین پینگ</small></button>
+<button id="m-stable" onclick="setMode('stable')">🛡️ پایدارترین<br><small>سنجش هر ۵ دقیقه</small></button>
+<button id="m-manual" onclick="setMode('manual')">🎯 دستی<br><small>یک نود ثابت</small></button>
+</div>
+<div id="manualPick" style="display:none;margin-top:10px">
+<select id="manualNode"></select>
+<button class="primary" style="width:100%" onclick="setMode('manual',document.getElementById('manualNode').value)">اعمال این نود</button>
+</div>
+<p class="muted" id="modeDesc"></p></div>
+
+<div class="card"><h2>🌐 نودها</h2><div id="nodes">…</div>
+<p class="muted">تاخیر = زمان اتصال به سرور نود؛ هر ۵ دقیقه تازه می‌شود. نود «قطع» یعنی الان جواب نمی‌دهد.</p></div>
+
+<div class="card"><h2>📡 اشتراک‌ها</h2><div id="subs">…</div>
+<input id="subUrl" placeholder="آدرس اشتراک (https://…)" dir="ltr">
+<input id="subName" placeholder="نام اشتراک (اختیاری)">
+<button class="primary" style="width:100%" onclick="addSub()">➕ اضافه کردن اشتراک</button>
+<p class="muted">همه نودهای اشتراک یک‌جا اضافه می‌شوند؛ با «تازه‌کردن» نودهای جدید اشتراک هم می‌آیند.</p></div>
+
+<div class="card"><h2>➕ افزودن نود (تکی یا چندتایی)</h2>
+<textarea id="newLinks" placeholder="لینک‌های VLESS / VMess / Trojan — هر کدام در یک خط"></textarea>
+<button class="primary" style="width:100%" onclick="addNodes()">اضافه کردن نودها</button></div>
+
+<div class="card"><h2>🔧 تعمیر</h2>
+<div class="row">
+<button onclick="repair()">ری‌استارت سرویس‌ها</button>
+<button onclick="refreshLat()">↻ سنجش دوباره تاخیر</button>
+</div>
+<p class="muted">اگر اینترنت گوشی قطع شد: اول این دکمه، بعد ری‌استارت Imyou، و در آخر وای‌فای گوشی را به DHCP برگردان.</p></div>
+
+<div class="card"><details><summary>📱 تنظیمات گوشی‌های خانواده</summary>
+<p class="muted">روی هر گوشی: همان Wi-Fi خانه، IP استاتیک، Gateway و DNS هر دو <b>192.168.100.15</b>، بدون پروکسی.<br>
+• گوشی شما: <b>192.168.100.50</b> • نفر دوم: <b>192.168.100.51</b><br>
+• نفر سوم: <b>192.168.100.52</b> • نفر چهارم: <b>192.168.100.53</b><br>
+روی وای‌فای ۲٫۴ و ۵ گیگاهرتز هر دو کار می‌کند.</p></details></div>
+</main>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODE_FA={auto:'خودکار — کمترین پینگ',stable:'پایدارترین نود',manual:'دستی'};
+const MODE_DESC={auto:'xray خودش با کمترین پینگ انتخاب می‌کند (پیش‌فرض).',
+stable:'پنل هر ۵ دقیقه تاخیر نودها را می‌سنجد و به بهترین نود می‌رود.',
+manual:'همیشه همان نودی که انتخاب می‌کنی.'};
+let toastTimer=null;
+function toast(msg,err){let t=$('toast');t.textContent=msg;t.style.background=err?'#dc2626':'#0f172a';t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',4000);}
+async function api(p,m,b){let r=await fetch(p,{method:m||'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});return r.json();}
+function latBadge(n){if(n.latency==null)return '<span class="badge r">❌ قطع</span>';let c=n.latency<220?'g':n.latency<400?'a':'r';return `<span class="badge ${c}">${n.latency} ms</span>`;}
+function srcBadge(n){return n.source=='sub'?'<span class="badge v">اشتراک</span>':n.source=='panel'?'<span class="badge b">دستی</span>':'<span class="badge">v2rayN</span>';}
+async function load(){let s;try{s=await api('/api/status');}catch(e){$('pill').textContent='⛔ پنل جواب نمی‌دهد';$('pill').className='pill bad';return;}
+let st=s.services,allOk=Object.values(st).every(v=>v=='active');
+$('pill').textContent=allOk?'✅ همه سرویس‌ها فعال‌اند':'⚠️ یک سرویس مشکل دارد';
+$('pill').className='pill '+(allOk?'ok':'bad');
+$('st-ip').textContent=s.egress_ip||'نامشخص';
+$('st-mode').textContent=MODE_FA[s.mode]||s.mode;
+$('st-node').textContent=s.active_node||(s.mode=='auto'?'خودکار':'—');
+$('st-count').textContent=s.nodes.length+' نود';
+['auto','stable','manual'].forEach(m=>$('m-'+m).className=s.mode==m?'on':'');
+$('manualPick').style.display=s.mode=='manual'?'block':'none';
+$('modeDesc').textContent=MODE_DESC[s.mode]||'';
+$('manualNode').innerHTML=s.nodes.map(n=>`<option value="${esc(n.tag)}" ${n.tag==s.manual_node?'selected':''}>${esc(n.name)}</option>`).join('');
+$('nodes').innerHTML=s.nodes.map(n=>`<div class="node"><div><div class="nm">${esc(n.name)} ${n.tag==s.active_node?'<span class="badge g">فعال</span>':''}</div><div class="sub">${esc(n.protocol)} • ${esc(n.host)}:${n.port}</div></div><div style="text-align:left;white-space:nowrap">${latBadge(n)}${srcBadge(n)}${n.source!='v2rayN'?` <button class="danger" onclick="delNode('${esc(n.tag)}')">حذف</button>`:''}</div></div>`).join('')||'<p class="muted">نودی نیست.</p>';
+$('subs').innerHTML=(s.subscriptions||[]).map(u=>`<div class="node"><div><div class="nm">${esc(u.name)}</div><div class="sub" dir="ltr">${esc(u.url)}</div><div class="sub">${u.node_count} نود • به‌روز: ${esc(u.updated||'—')}</div></div><div style="white-space:nowrap"><button class="small" onclick="refreshSub('${esc(u.id)}')">↻ تازه‌کردن</button> <button class="danger" onclick="delSub('${esc(u.id)}')">حذف</button></div></div>`).join('')||'<p class="muted">هنوز اشتراکی اضافه نشده.</p>';
+}
+async function setMode(m,node){let b={mode:m};if(node)b.node=node;let r=await api('/api/set-mode','POST',b);toast(r.message||r.error||'',!!r.error);load();}
+async function addNodes(){let t=$('newLinks').value;if(!t.trim()){toast('لینکی وارد نشده',true);return;}let r=await api('/api/add-node','POST',{links:t});toast(r.message||r.error||'',!!r.error);if(!r.error)$('newLinks').value='';load();}
+async function addSub(){let u=$('subUrl').value.trim();if(!u){toast('آدرس اشتراک را وارد کن',true);return;}let r=await api('/api/add-subscription','POST',{url:u,name:$('subName').value});toast(r.message||r.error||'',!!r.error);if(!r.error){$('subUrl').value='';$('subName').value='';}load();}
+async function refreshSub(id){let r=await api('/api/refresh-subscription','POST',{id:id});toast(r.message||r.error||'',!!r.error);load();}
+async function delSub(id){if(!confirm('این اشتراک و همه نودهایش حذف شوند؟'))return;let r=await api('/api/delete-subscription','POST',{id:id});toast(r.message||r.error||'',!!r.error);load();}
+async function delNode(tag){if(!confirm('این نود حذف شود؟'))return;let r=await api('/api/delete-node','POST',{tag:tag});toast(r.message||r.error||'',!!r.error);load();}
+async function repair(){toast('در حال ری‌استارت…');let r=await api('/api/repair','POST',{});toast(r.message||r.error||'',!!r.error);load();}
+async function refreshLat(){await api('/api/refresh','POST',{});load();}
+load();setInterval(load,30000);
+</script></body></html>
