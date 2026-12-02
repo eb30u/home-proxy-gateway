@@ -38,6 +38,28 @@ IR_GEOSITES = [
 ]
 IR_DOMAINS = IR_GEOSITES + ["regexp:\\.ir$"]
 
+# Foreign sites that are NOT filtered in Iran go direct too (no VPN) —
+# there is no point routing them through the VPN. This is a curated
+# starting list; the user can add more domains in the panel's Split
+# tunnel section (they go direct as well). Google is the explicit
+# exception: it stays on the VPN (see the routing rule below).
+FOREIGN_DIRECT = [
+    "wikipedia.org", "wikimedia.org",
+    "github.com", "githubusercontent.com", "gitlab.com",
+    "microsoft.com", "live.com", "office.com", "outlook.com",
+    "apple.com", "icloud.com",
+    "amazon.com",
+    "cloudflare.com",
+    "stackoverflow.com", "stackexchange.com",
+    "npmjs.com", "npmjs.org", "pypi.org", "pythonhosted.org",
+    "docker.com",
+    "mozilla.org",
+    "ubuntu.com", "debian.org", "kernel.org", "linux.org",
+    "arxiv.org", "openstreetmap.org", "archive.org",
+    "duckduckgo.com", "bing.com", "yandex.com", "yandex.ru",
+]
+FOREIGN_DIRECT_DOMAINS = ["domain:" + d for d in FOREIGN_DIRECT]
+
 
 def load_json(path, default):
     try:
@@ -120,7 +142,8 @@ def main():
                 # Iranian IPs, no VPN round-trip).
                 {"address": router,
                  "domains": IR_DOMAINS +
-                            ["domain:" + d for d in split_domains],
+                            ["domain:" + d for d in split_domains] +
+                            FOREIGN_DIRECT_DOMAINS,
                  "skipFallback": True},
                 {"address": "https://dns.google/dns-query"},
             ],
@@ -166,6 +189,16 @@ def main():
                  "ip": ["geoip:private"]},
                 {"type": "field", "outboundTag": "direct",
                  "domain": ["geosite:private"]},
+                # Google stays on the VPN — explicit exception, and
+                # routing is first-match-wins, so this must come
+                # before the direct rules below. In manual/stable
+                # mode Google goes to the fixed node like everything
+                # else; in auto mode it goes to the balancer.
+                # (geosite:google also covers YouTube, which is
+                # filtered and must stay on the VPN anyway.)
+                {"type": "field", "domain": ["geosite:google"],
+                 **({"outboundTag": fixed_node} if fixed_node else
+                    {"balancerTag": "proxy-balancer"})},
                 # Split tunnel: ALL Iranian sites (CATEGORY-*-IR lists +
                 # every .ir domain) and all Iranian IPs (geoip:ir) go
                 # direct — no VPN. The user's own split list from the
@@ -174,6 +207,10 @@ def main():
                  "domain": IR_DOMAINS},
                 {"type": "field", "outboundTag": "direct",
                  "ip": ["geoip:ir"]},
+                # Foreign sites that are not filtered in Iran go
+                # direct too.
+                {"type": "field", "outboundTag": "direct",
+                 "domain": FOREIGN_DIRECT_DOMAINS},
                 *([{"type": "field", "outboundTag": "direct",
                     "domain": ["domain:" + d for d in split_domains]}]
                   if split_domains else []),

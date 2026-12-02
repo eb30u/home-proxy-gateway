@@ -26,8 +26,12 @@ all three:
   see per-node latency, switch routing modes, and repair the services.
 - **Split tunnel** — all Iranian sites go direct (no VPN) by default:
   the CATEGORY-*-IR lists, every `.ir` domain, and all Iranian IPs
-  (`geoip:ir`). Add any other domain in the panel's *Split tunnel*
-  section and it goes direct too.
+  (`geoip:ir`). Popular foreign sites that are not blocked in Iran
+  (Wikipedia, GitHub, Microsoft, Apple, Amazon, Stack Overflow, … —
+  see `FOREIGN_DIRECT` in `home-proxy/build-xray.py`) go direct too.
+  Google is the explicit exception: `geosite:google` always stays on
+  the VPN. Add any other domain in the panel's *Split tunnel* section
+  and it goes direct too.
 - **BBR** enabled when the kernel supports it, for better throughput on
   high-latency paths.
 
