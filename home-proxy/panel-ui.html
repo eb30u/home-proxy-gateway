@@ -624,6 +624,9 @@
 
       <div class="card">
         <h2>اشتراک‌های موجود</h2>
+        <p class="hint">بروزرسانی خودکار هر ۳ ساعت فعال است.</p>
+        <button class="btn btn-primary" id="btn-refresh-all-subs" type="button">بروزرسانی همه اشتراک‌ها</button>
+        <span class="btn-time" id="refresh-all-subs-time">آخرین بروزرسانی: —</span>
         <ul class="sub-list" id="subscription-list">
       </ul>
       </div>
@@ -906,6 +909,10 @@ trojan://..." dir="ltr"></textarea>
   function renderSubs(s){
     var list = document.getElementById('subscription-list');
     list.innerHTML = '';
+    var lsr = document.getElementById('refresh-all-subs-time');
+    if(lsr){
+      lsr.textContent = 'آخرین بروزرسانی: ' + (s.last_sub_refresh ? toFa(s.last_sub_refresh) : '—') + (s.last_sub_refresh_auto ? ' (خودکار)' : '');
+    }
     s.subscriptions.forEach(function(sub){
       var li = document.createElement('li');
       li.className = 'sub-item';
@@ -1079,6 +1086,21 @@ trojan://..." dir="ltr"></textarea>
       showToast(r2.message || 'اشتراک حذف شد');
       load();
     }
+  });
+
+  // ---------- refresh all subscriptions ----------
+  document.getElementById('btn-refresh-all-subs').addEventListener('click', async function(){
+    var btn = this;
+    btn.disabled = true;
+    var original = btn.innerHTML;
+    btn.innerHTML = '<svg class="icon"><use href="#ic-refresh"></use></svg> در حال بروزرسانی...';
+    try{
+      var r = await api('/api/refresh-all-subscriptions', 'POST', {});
+      if(r.error){ showToast(r.error, true); }
+      else { showToast(r.message || 'اشتراک‌ها تازه شدند'); load(); }
+    }catch(e){ showToast('خطا در ارتباط با پنل', true); }
+    btn.disabled = false;
+    btn.innerHTML = original;
   });
 
   // ---------- add node links ----------

@@ -436,6 +436,27 @@ def refresh_subscription(sub_id):
     return {"message": f"اشتراک تازه شد: {added} نود جدید اضافه شد."}
 
 
+def refresh_all_subscriptions(auto=False):
+    """Refresh every subscription (manual button + 3h auto thread).
+    A failed fetch never wipes nodes; each sub is attempted in turn."""
+    subs = load_json(PANEL_SUBS, [])
+    if not subs:
+        return {"message": "اشتراکی برای بروزرسانی نیست."}
+    parts = []
+    for sub in subs:
+        r = refresh_subscription(sub["id"])
+        name = sub.get("name") or "اشتراک"
+        if r.get("error"):
+            parts.append(f"{name}: {r['error']}")
+        else:
+            parts.append(f"{name}: {r.get('message', 'تازه شد')}")
+    state = load_json(PANEL_STATE, {})
+    state["last_sub_refresh"] = time.strftime("%Y-%m-%d %H:%M")
+    state["last_sub_refresh_auto"] = bool(auto)
+    save_json(PANEL_STATE, state)
+    return {"message": " | ".join(parts)}
+
+
 def delete_subscription(sub_id):
     subs = load_json(PANEL_SUBS, [])
     sub = next((s for s in subs if s.get("id") == sub_id), None)
@@ -479,6 +500,23 @@ def background_loop():
         except Exception as e:
             print("[panel] background error:", e, flush=True)
         time.sleep(300)
+
+
+SUB_REFRESH_SECONDS = 3 * 3600
+
+
+def sub_refresh_loop():
+    """Auto-refresh all subscriptions every 3 hours, plus once shortly
+    after startup so a restart pulls fresh nodes."""
+    time.sleep(60)
+    while True:
+        try:
+            if load_json(PANEL_SUBS, []):
+                r = refresh_all_subscriptions(auto=True)
+                print("[panel] auto sub refresh:", r.get("message", r), flush=True)
+        except Exception as e:
+            print("[panel] auto sub refresh error:", e, flush=True)
+        time.sleep(SUB_REFRESH_SECONDS)
 
 
 # ---------- HTTP ----------
@@ -1109,6 +1147,9 @@ HTML = r"""<!DOCTYPE html>
 
       <div class="card">
         <h2>اشتراک‌های موجود</h2>
+        <p class="hint">بروزرسانی خودکار هر ۳ ساعت فعال است.</p>
+        <button class="btn btn-primary" id="btn-refresh-all-subs" type="button">بروزرسانی همه اشتراک‌ها</button>
+        <span class="btn-time" id="refresh-all-subs-time">آخرین بروزرسانی: —</span>
         <ul class="sub-list" id="subscription-list">
       </ul>
       </div>
@@ -1391,6 +1432,10 @@ trojan://..." dir="ltr"></textarea>
   function renderSubs(s){
     var list = document.getElementById('subscription-list');
     list.innerHTML = '';
+    var lsr = document.getElementById('refresh-all-subs-time');
+    if(lsr){
+      lsr.textContent = 'آخرین بروزرسانی: ' + (s.last_sub_refresh ? toFa(s.last_sub_refresh) : '—') + (s.last_sub_refresh_auto ? ' (خودکار)' : '');
+    }
     s.subscriptions.forEach(function(sub){
       var li = document.createElement('li');
       li.className = 'sub-item';
@@ -1566,6 +1611,21 @@ trojan://..." dir="ltr"></textarea>
     }
   });
 
+  // ---------- refresh all subscriptions ----------
+  document.getElementById('btn-refresh-all-subs').addEventListener('click', async function(){
+    var btn = this;
+    btn.disabled = true;
+    var original = btn.innerHTML;
+    btn.innerHTML = '<svg class="icon"><use href="#ic-refresh"></use></svg> در حال بروزرسانی...';
+    try{
+      var r = await api('/api/refresh-all-subscriptions', 'POST', {});
+      if(r.error){ showToast(r.error, true); }
+      else { showToast(r.message || 'اشتراک‌ها تازه شدند'); load(); }
+    }catch(e){ showToast('خطا در ارتباط با پنل', true); }
+    btn.disabled = false;
+    btn.innerHTML = original;
+  });
+
   // ---------- add node links ----------
   document.getElementById('btn-add-node-links').addEventListener('click', async function(){
     var raw = document.getElementById('node-links').value.trim();
@@ -1657,6 +1717,8 @@ class Handler(BaseHTTPRequestHandler):
                                             body.get("name", "")))
             elif self.path == "/api/refresh-subscription":
                 self._json(refresh_subscription(body.get("id", "")))
+            elif self.path == "/api/refresh-all-subscriptions":
+                self._json(refresh_all_subscriptions())
             elif self.path == "/api/delete-subscription":
                 self._json(delete_subscription(body.get("id", "")))
             elif self.path == "/api/add-split":
@@ -1705,6 +1767,8 @@ def status_payload():
         "services": {s: service_state(s) for s in
                      ("xray-lan", "doh-forwarder", "pihole-FTL")},
         "last_check": state.get("last_check"),
+        "last_sub_refresh": state.get("last_sub_refresh"),
+        "last_sub_refresh_auto": state.get("last_sub_refresh_auto"),
     }
 
 
@@ -1852,6 +1916,7 @@ if __name__ == "__main__":
     if not os.path.exists(PANEL_SUBS):
         save_json(PANEL_SUBS, [])
     threading.Thread(target=background_loop, daemon=True).start()
+    threading.Thread(target=sub_refresh_loop, daemon=True).start()
     threading.Thread(target=lambda: (time.sleep(10), measure_latency(current_nodes())),
                      daemon=True).start()
     print(f"panel listening on {BIND}:{PORT}", flush=True)
