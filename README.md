@@ -1,39 +1,14 @@
 # Home Proxy Gateway
 
-Turn a Linux box (or a Windows PC via WSL2) into a **Wi-Fi-level VPN
-gateway** for your household: every phone on the home Wi-Fi routes all of
-its traffic through your VLESS / VMess / Trojan nodes — no app to install
-on the phones, no per-app proxy settings.
+Share your VLESS, VMess or Trojan connection with phones on your home Wi-Fi. A Linux machine or a Windows PC running WSL2 acts as their gateway. Each phone you configure uses that machine for TCP traffic and DNS, with routing rules for destinations that should connect directly.
 
-> 🇮🇷 نسخه فارسی: [README-FA.md](README-FA.md)
+[راهنمای فارسی](README-FA.md)
 
-## Why a gateway, not a proxy setting?
+## Set up your home network
 
-Android's Wi-Fi proxy setting is HTTP-only. Telegram (MTProto), the
-YouTube app (QUIC), Instagram and similar apps ignore it — and plain DNS
-from the LAN is often hijacked for blocked domains. This project fixes
-all three:
-
-- **Transparent gateway** — phones use this machine as their Wi-Fi
-  gateway; iptables REDIRECTs their TCP traffic into xray. Every app
-  works, nothing to install on the phone.
-- **DNS through the VPN** — a small DoH forwarder (or Pi-hole pointed at
-  it) resolves names over the VPN, so blocked domains return real IPs.
-- **QUIC fix** — UDP 443 is rejected immediately so apps fall back to TCP
-  through the VPN in milliseconds instead of waiting for a QUIC timeout
-  (the classic "video buffers forever" problem).
-- **Web panel** — `http://<lan-ip>:8888` to add subscriptions or links,
-  see per-node latency, switch routing modes, and repair the services.
-- **Split tunnel** — all Iranian sites go direct (no VPN) by default:
-  the CATEGORY-*-IR lists, every `.ir` domain, and all Iranian IPs
-  (`geoip:ir`). Popular foreign sites that are not blocked in Iran
-  (Wikipedia, GitHub, Microsoft, Apple, Amazon, Stack Overflow, … —
-  see `FOREIGN_DIRECT` in `home-proxy/build-xray.py`) go direct too.
-  Google is the explicit exception: `geosite:google` always stays on
-  the VPN. Add any other domain in the panel's *Split tunnel* section
-  and it goes direct too.
-- **BBR** enabled when the kernel supports it, for better throughput on
-  high-latency paths.
+1. Install the gateway on an always-on computer. Follow the [Linux quick start](#quick-start-linux) or the [Windows and WSL2 guide](windows/README.md).
+2. Set the gateway and DNS addresses on [each phone](#phone-setup) that should use the connection.
+3. Open the [web panel](#the-panel) on your home network to manage nodes and check their status.
 
 ## Quick start (Linux)
 
@@ -92,6 +67,28 @@ there. Run `windows\Install-HomeProxy.ps1` as Administrator.
 - **Status** — per-node latency, egress IP, service states.
 - **Repair** — restarts all services. Without the panel, run
   `sudo home-proxy-repair` on the server.
+
+## Routing behavior
+
+- **Transparent gateway** — phones use this machine as their Wi-Fi
+  gateway, and iptables redirects their TCP connections into xray.
+- **DNS through the VPN** — a small DoH forwarder (or Pi-hole pointed at
+  it) resolves names over the VPN, so blocked domains return real IPs.
+- **QUIC fix** — UDP 443 is rejected immediately so apps fall back to TCP
+  through the VPN in milliseconds instead of waiting for a QUIC timeout
+  (the classic "video buffers forever" problem).
+- **Web panel** — `http://<lan-ip>:8888` to add subscriptions or links,
+  see per-node latency, switch routing modes, and repair the services.
+- **Split tunnel** — all Iranian sites go direct (no VPN) by default:
+  the CATEGORY-*-IR lists, every `.ir` domain, and all Iranian IPs
+  (`geoip:ir`). Popular foreign sites that are not blocked in Iran
+  (Wikipedia, GitHub, Microsoft, Apple, Amazon, Stack Overflow, … —
+  see `FOREIGN_DIRECT` in `home-proxy/build-xray.py`) go direct too.
+  Google is the explicit exception: `geosite:google` always stays on
+  the VPN. Add any other domain in the panel's *Split tunnel* section
+  and it goes direct too.
+- **BBR** enabled when the kernel supports it, for better throughput on
+  high-latency paths.
 
 ## How it works
 
