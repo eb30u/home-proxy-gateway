@@ -62,14 +62,21 @@ if [ ! -x "$BIN/xray" ]; then
   chmod +x "$BIN/xray"
   echo "xray $TAG installed"
 fi
-if [ ! -f "$CONF_DIR/geoip.dat" ] || [ ! -f "$CONF_DIR/geosite.dat" ]; then
-  echo "downloading geo files (v2fly)..."
-  # NOTE: the geo files must come from v2fly, not Loyalsoldier: the
-  # split-tunnel rules need the CATEGORY-*-IR lists, which only the
-  # v2fly geosite.dat (dlc.dat) contains — there is no plain "geosite:ir"
-  # entry in either file.
-  curl -fsSL --max-time 120 -o "$CONF_DIR/geoip.dat" "https://github.com/v2fly/geoip/releases/latest/download/geoip.dat"
-  curl -fsSL --max-time 120 -o "$CONF_DIR/geosite.dat" "https://github.com/v2fly/domain-list-community/releases/latest/download/dlc.dat"
+# ---------- geo files: Chocolate4U (real geosite:ir + geoip:ir) ----------
+# The split-tunnel rules need a real "geosite:ir" (~112k Iranian domains)
+# and a "geoip:ir" covering messenger/CDN IPs. Stock v2fly files have
+# NEITHER (verified: xray -test fails with "failed to check code IR").
+# Chocolate4U/Iran-v2ray-rules (built on bootmortis/iran-hosted-domains)
+# is the file to use. Re-download when missing or when the marker shows
+# a different source (so an existing stock install gets upgraded).
+GEO_SRC="chocolate4u"
+if [ ! -f "$CONF_DIR/geosite.dat" ] || [ ! -f "$CONF_DIR/geoip.dat" ] || [ "$(cat "$CONF_DIR/geo-source" 2>/dev/null)" != "$GEO_SRC" ]; then
+  echo "downloading geo files (Chocolate4U Iran-v2ray-rules)..."
+  for f in geoip.dat geosite.dat; do
+    [ -f "$CONF_DIR/$f" ] && cp "$CONF_DIR/$f" "$CONF_DIR/$f.bak-v2fly"
+    curl -fsSL --max-time 120 -o "$CONF_DIR/$f" "https://raw.githubusercontent.com/Chocolate4U/Iran-v2ray-rules/release/$f"
+  done
+  echo "$GEO_SRC" > "$CONF_DIR/geo-source"
 fi
 "$BIN/xray" version | head -1
 

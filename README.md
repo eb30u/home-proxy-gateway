@@ -79,14 +79,25 @@ there. Run `windows\Install-HomeProxy.ps1` as Administrator.
   (the classic "video buffers forever" problem).
 - **Web panel** — `http://<lan-ip>:8888` to add subscriptions or links,
   see per-node latency, switch routing modes, and repair the services.
-- **Split tunnel** — all Iranian sites go direct (no VPN) by default:
-  the CATEGORY-*-IR lists, every `.ir` domain, and all Iranian IPs
-  (`geoip:ir`). Popular foreign sites that are not blocked in Iran
+- **Split tunnel** — all Iranian sites and apps go direct (no VPN) by
+  default: the full `geosite:ir` list (~112k domains, incl. non-`.ir`
+  Iranian sites, from
+  [Chocolate4U/Iran-v2ray-rules](https://github.com/Chocolate4U/Iran-v2ray-rules)),
+  every `.ir` domain, all Iranian IPs (`geoip:ir`, incl. Rubika/eitaa
+  messenger IPs and Iranian CDNs), and Rubika's backend `iranlms.ir`
+  explicitly. Popular foreign sites that are not blocked in Iran
   (Wikipedia, GitHub, Microsoft, Apple, Amazon, Stack Overflow, … —
   see `FOREIGN_DIRECT` in `home-proxy/build-xray.py`) go direct too.
   Google is the explicit exception: `geosite:google` always stays on
   the VPN. Add any other domain in the panel's *Split tunnel* section
   and it goes direct too.
+- **Phone UDP goes direct** — the gateway only redirects TCP, so UDP
+  from the phones (e.g. Rubika voice/video calls) is forwarded directly
+  instead of being dropped; QUIC (UDP 443) is still rejected so video
+  apps fall back to TCP through the VPN.
+- **DNS fallback for Iranian names** — if foreign DoH returns NXDOMAIN
+  for an Iranian domain (e.g. varzesh3.com), the DoH forwarder retries
+  via the ISP DNS, which serves Iranian domains correctly.
 - **BBR** enabled when the kernel supports it, for better throughput on
   high-latency paths.
 
@@ -97,14 +108,17 @@ phone (static IP, gateway = server)
   │  TCP ──iptables REDIRECT──▶ xray dokodemo-door :12345
   │  DNS ──▶ Pi-hole :53 (or DoH forwarder :53)
   │           └─▶ DoH forwarder 127.0.0.1:15353 ──▶ DoH via VPN
+  │               (NXDOMAIN for an Iranian name ──▶ retry via ISP DNS)
   │  UDP 443 (QUIC) ──▶ REJECT (icmp-port-unreachable) ──▶ app falls back to TCP
+  │  other UDP ──▶ forwarded direct (Rubika calls, etc.)
   └─▶ xray outbounds ──▶ least-ping balancer ──▶ your VLESS/VMess/Trojan nodes
 ```
 
 - xray core with a `leastPing` balancer + observatory over all nodes.
 - HTTP proxy `:7890` and SOCKS5 `:7891` on the LAN as a fallback.
 - Only TCP is redirected: xray's dokodemo-door cannot recover the
-  original destination for UDP (it loops to itself).
+  original destination for UDP (it loops to itself). The phones' other
+  UDP is forwarded directly by the firewall instead (see above).
 - Firewall: UFW allows the proxy/panel ports from the LAN subnet only;
   nothing is opened to the public internet.
 
@@ -119,7 +133,7 @@ home-proxy/
   panel-ui.html             panel UI source (embedded in panel.py)
   doh-forwarder.py          DNS-over-HTTPS forwarder (stdlib only)
   ufw-nat.py                transparent-gateway NAT rules
-  ufw-quic.py               QUIC reject rule
+  ufw-quic.py               QUIC reject + phone-UDP-direct rules
   pihole.py                 point Pi-hole upstream at the DoH forwarder
   repair.sh                 self-repair script
   test-gateway.sh           end-to-end test with a fake phone (netns)
