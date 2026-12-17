@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch panel xray config for node/IP rotation
+
+[Path]
+PathModified=/home/imyou/proxy-mint-setup/xray-lan-config.json
+Unit=v2rayn-xray-restart.service
+
+[Install]
+WantedBy=default.target

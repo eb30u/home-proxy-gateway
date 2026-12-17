@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart v2rayn-xray when panel rebuilds its config
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --user restart v2rayn-xray.service

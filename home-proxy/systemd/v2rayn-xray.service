@@ -1,0 +1,15 @@
+[Unit]
+Description=v2rayN xray core (mixed proxy 127.0.0.1:10808, nodes from home panel)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=XRAY_LOCATION_ASSET=/etc/xray-lan
+ExecStartPre=/usr/bin/python3 /home/imyou/.local/bin/build-v2rayn-xray.py
+ExecStart=/home/imyou/.local/share/v2rayN/bin/xray/xray run -config /home/imyou/.config/v2rayn-xray/config.json
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
