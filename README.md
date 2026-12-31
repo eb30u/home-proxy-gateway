@@ -1,8 +1,12 @@
 # Home Proxy Gateway
 
-Share your VLESS, VMess or Trojan connection with phones on your home Wi-Fi. A Linux machine or a Windows PC running WSL2 acts as their gateway. Each phone you configure uses that machine for TCP traffic and DNS, with routing rules for destinations that should connect directly.
+Route TCP traffic and DNS for selected phones through a Linux or Windows PC on your home Wi-Fi. Manage VLESS, VMess and Trojan connections from a local web panel.
 
-[راهنمای فارسی](README-FA.md)
+[Linux setup](#quick-start-linux) · [Windows and WSL2](windows/README.md) · [Phone settings](#phone-setup) · [Security notes](#security-notes) · [راهنمای فارسی](README-FA.md)
+
+<img src="docs/images/gateway-status.png" width="100%" alt="Persian dashboard showing service health and automatic routing with example data">
+
+*The Persian dashboard shows the active node, outbound address and service status. Both screenshots use sample nodes and simulated measurements.*
 
 ## Set up your home network
 
@@ -54,6 +58,8 @@ WSL2 Ubuntu with mirrored networking, and the same `install.sh` runs
 there. Run `windows\Install-HomeProxy.ps1` as Administrator.
 
 ## The panel
+
+<img src="docs/images/node-list.png" width="100%" alt="Example nodes with individual latency readings and the active connection">
 
 `http://<lan-ip>:8888` (LAN only, not reachable from the internet).
 
